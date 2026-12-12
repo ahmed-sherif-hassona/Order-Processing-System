@@ -1,0 +1,137 @@
+-- Online Bookstore / Order Processing System - Academic Sample Data
+-- Intended for a fresh database after running schema.sql, triggers.sql,
+-- publisher_order_confirmation.sql, procedures.sql, and queries.sql.
+
+BEGIN;
+
+-- Users: 1 Admin (nullable phone/shipping_address) + 6 Customers
+INSERT INTO users (username, password_hash, role, first_name, last_name, email, phone, shipping_address)
+VALUES
+    ('admin', '$2b$10$seedAdminHashPlaceholder000000000000000000000000000000', 'Admin',    'System', 'Admin',   'admin@bookstore.local', NULL,           NULL),
+    ('alice', '$2b$10$seedAliceHashPlaceholder000000000000000000000000000000', 'Customer', 'Alice',  'Morgan',  'alice@example.com',     '555-0101',     '101 Maple St, Cairo'),
+    ('bob',   '$2b$10$seedBobHashPlaceholder00000000000000000000000000000000', 'Customer', 'Bob',    'Carter',  'bob@example.com',       '555-0102',     '202 Oak Ave, Cairo'),
+    ('carol', '$2b$10$seedCarolHashPlaceholder000000000000000000000000000000', 'Customer', 'Carol',  'Hayes',   'carol@example.com',     '555-0103',     '303 Cedar Rd, Giza'),
+    ('dave',  '$2b$10$seedDaveHashPlaceholder0000000000000000000000000000000', 'Customer', 'Dave',   'Lin',     'dave@example.com',      '555-0104',     '404 Pine Blvd, Alexandria'),
+    ('eve',   '$2b$10$seedEveHashPlaceholder00000000000000000000000000000000', 'Customer', 'Eve',    'Nasser',  'eve@example.com',       '555-0105',     '505 Nile Corniche, Cairo'),
+    ('frank', '$2b$10$seedFrankHashPlaceholder000000000000000000000000000000', 'Customer', 'Frank',  'Sami',    'frank@example.com',     '555-0106',     '606 Palm Dr, Giza');
+
+-- Publishers
+INSERT INTO publishers (name, address)
+VALUES
+    ('O''Reilly Media',          '1005 Gravenstein Hwy N, Sebastopol, CA'),
+    ('MIT Press',                'One Broadway, Cambridge, MA'),
+    ('Penguin Classics',         '80 Strand, London, UK'),
+    ('Oxford University Press',  'Great Clarendon St, Oxford, UK');
+
+-- Publisher Phones (1 or 2 phones per publisher)
+INSERT INTO publisher_phones (publisher_id, phone_number)
+VALUES
+    ((SELECT publisher_id FROM publishers WHERE name = 'O''Reilly Media'),         '+1-707-827-7000'),
+    ((SELECT publisher_id FROM publishers WHERE name = 'O''Reilly Media'),         '+1-800-889-8969'),
+    ((SELECT publisher_id FROM publishers WHERE name = 'MIT Press'),               '+1-617-253-5646'),
+    ((SELECT publisher_id FROM publishers WHERE name = 'MIT Press'),               '+1-800-405-1619'),
+    ((SELECT publisher_id FROM publishers WHERE name = 'Penguin Classics'),        '+44-20-7139-3000'),
+    ((SELECT publisher_id FROM publishers WHERE name = 'Oxford University Press'), '+44-1865-556767');
+
+-- Authors
+INSERT INTO authors (name)
+VALUES
+    ('Brian W. Kernighan'),
+    ('Dennis M. Ritchie'),
+    ('Thomas H. Cormen'),
+    ('Charles E. Leiserson'),
+    ('Douglas Crockford'),
+    ('Joshua Bloch'),
+    ('Ernst Gombrich'),
+    ('Karen Armstrong'),
+    ('Mary Beard'),
+    ('Tim Marshall');
+
+-- Books (10 books covering all 5 categories, ISBN-10 and ISBN-13)
+INSERT INTO books (isbn, title, publisher_id, publication_year, selling_price, category, stock_quantity, minimum_stock)
+VALUES
+    ('0131103628',    'The C Programming Language',            (SELECT publisher_id FROM publishers WHERE name = 'O''Reilly Media'),         1988, 40.00, 'Science',   20,  5),
+    ('9780262033848', 'Introduction to Algorithms',            (SELECT publisher_id FROM publishers WHERE name = 'MIT Press'),               2009, 80.00, 'Science',   15,  5),
+    ('9780596517748', 'JavaScript: The Good Parts',            (SELECT publisher_id FROM publishers WHERE name = 'O''Reilly Media'),         2008, 30.00, 'Science',   12, 10),
+    ('9780134685991', 'Effective Java',                        (SELECT publisher_id FROM publishers WHERE name = 'O''Reilly Media'),         2018, 50.00, 'Science',   18,  5),
+    ('9780714832470', 'The Story of Art',                      (SELECT publisher_id FROM publishers WHERE name = 'Penguin Classics'),        1995, 45.00, 'Art',       14,  5),
+    ('9780140449334', 'Ways of Seeing',                        (SELECT publisher_id FROM publishers WHERE name = 'Penguin Classics'),        1972, 20.00, 'Art',       10,  4),
+    ('9780345384560', 'A History of God',                      (SELECT publisher_id FROM publishers WHERE name = 'Oxford University Press'), 1993, 25.00, 'Religion',  11,  5),
+    ('9781631492228', 'SPQR: A History of Ancient Rome',       (SELECT publisher_id FROM publishers WHERE name = 'Penguin Classics'),        2015, 35.00, 'History',   16,  5),
+    ('9780198806998', 'The Rise and Fall of Classical Greece', (SELECT publisher_id FROM publishers WHERE name = 'Oxford University Press'), 2015, 30.00, 'History',    9,  5),
+    ('9781501121470', 'Prisoners of Geography',                (SELECT publisher_id FROM publishers WHERE name = 'Oxford University Press'), 2015, 28.00, 'Geography', 13,  5);
+
+-- Book-Author mappings (including multi-author books)
+INSERT INTO book_authors (isbn, author_id)
+VALUES
+    ('0131103628',    (SELECT author_id FROM authors WHERE name = 'Brian W. Kernighan')),
+    ('0131103628',    (SELECT author_id FROM authors WHERE name = 'Dennis M. Ritchie')),
+    ('9780262033848', (SELECT author_id FROM authors WHERE name = 'Thomas H. Cormen')),
+    ('9780262033848', (SELECT author_id FROM authors WHERE name = 'Charles E. Leiserson')),
+    ('9780596517748', (SELECT author_id FROM authors WHERE name = 'Douglas Crockford')),
+    ('9780134685991', (SELECT author_id FROM authors WHERE name = 'Joshua Bloch')),
+    ('9780714832470', (SELECT author_id FROM authors WHERE name = 'Ernst Gombrich')),
+    ('9780140449334', (SELECT author_id FROM authors WHERE name = 'Ernst Gombrich')),
+    ('9780345384560', (SELECT author_id FROM authors WHERE name = 'Karen Armstrong')),
+    ('9781631492228', (SELECT author_id FROM authors WHERE name = 'Mary Beard')),
+    ('9780198806998', (SELECT author_id FROM authors WHERE name = 'Mary Beard')),
+    ('9781501121470', (SELECT author_id FROM authors WHERE name = 'Tim Marshall'));
+
+-- Historical Customer Orders (6 within rolling 3 months + 1 older than 3 months)
+WITH inserted_orders AS (
+    INSERT INTO customer_orders (user_id, order_date, total_price, payment_status)
+    VALUES
+        ((SELECT user_id FROM users WHERE username = 'alice'), CURRENT_TIMESTAMP - INTERVAL '10 days',  330.00, 'Validated'),
+        ((SELECT user_id FROM users WHERE username = 'bob'),   CURRENT_TIMESTAMP - INTERVAL '20 days',  290.00, 'Validated'),
+        ((SELECT user_id FROM users WHERE username = 'carol'), CURRENT_TIMESTAMP - INTERVAL '35 days',  190.00, 'Validated'),
+        ((SELECT user_id FROM users WHERE username = 'dave'),  CURRENT_TIMESTAMP - INTERVAL '50 days',  150.00, 'Validated'),
+        ((SELECT user_id FROM users WHERE username = 'eve'),   CURRENT_TIMESTAMP - INTERVAL '70 days',  109.00, 'Validated'),
+        ((SELECT user_id FROM users WHERE username = 'frank'), CURRENT_TIMESTAMP - INTERVAL '80 days',   40.00, 'Validated'),
+        ((SELECT user_id FROM users WHERE username = 'frank'), CURRENT_TIMESTAMP - INTERVAL '4 months', 360.00, 'Validated')
+    RETURNING order_id, user_id, total_price
+)
+INSERT INTO order_items (order_id, isbn, quantity, unit_price)
+SELECT io.order_id, v.isbn, v.quantity, v.unit_price
+FROM inserted_orders io
+JOIN users u ON u.user_id = io.user_id
+JOIN (
+    VALUES
+        ('alice', 330.00, '9780262033848',  3, 80.00),
+        ('alice', 330.00, '9780714832470',  2, 45.00),
+        -- Historical unit_price 35.00 differs from current catalog price 40.00
+        ('bob',   290.00, '0131103628',     4, 35.00),
+        ('bob',   290.00, '9780134685991',  3, 50.00),
+        ('carol', 190.00, '9780134685991',  1, 50.00),
+        ('carol', 190.00, '9781631492228',  4, 35.00),
+        ('dave',  150.00, '9780596517748',  5, 30.00),
+        ('eve',   109.00, '9781501121470',  3, 28.00),
+        ('eve',   109.00, '9780345384560',  1, 25.00),
+        ('frank',  40.00, '9780140449334',  2, 20.00),
+        ('frank', 360.00, '9780198806998', 12, 30.00)
+) AS v(username, order_total, isbn, quantity, unit_price)
+    ON u.username = v.username AND io.total_price = v.order_total;
+
+-- Publisher Orders (mix of Confirmed and Pending)
+INSERT INTO publisher_orders (isbn, publisher_id, quantity, order_date, status, confirmed_at)
+VALUES
+    ('9780596517748', (SELECT publisher_id FROM books WHERE isbn = '9780596517748'), 10, CURRENT_TIMESTAMP - INTERVAL '15 days', 'Confirmed', CURRENT_TIMESTAMP - INTERVAL '13 days'),
+    ('9780596517748', (SELECT publisher_id FROM books WHERE isbn = '9780596517748'), 10, CURRENT_TIMESTAMP - INTERVAL '2 days',  'Pending',   NULL),
+    ('9780198806998', (SELECT publisher_id FROM books WHERE isbn = '9780198806998'), 10, CURRENT_TIMESTAMP - INTERVAL '1 day',   'Pending',   NULL),
+    ('0131103628',    (SELECT publisher_id FROM books WHERE isbn = '0131103628'),    10, CURRENT_TIMESTAMP - INTERVAL '25 days', 'Confirmed', CURRENT_TIMESTAMP - INTERVAL '24 days');
+
+-- Sample active cart for alice
+WITH alice_cart AS (
+    INSERT INTO carts (user_id)
+    VALUES ((SELECT user_id FROM users WHERE username = 'alice'))
+    RETURNING cart_id
+)
+INSERT INTO cart_items (cart_id, isbn, quantity)
+SELECT cart_id, v.isbn, v.quantity
+FROM alice_cart
+CROSS JOIN (
+    VALUES
+        ('0131103628',    2),
+        ('9780714832470', 1)
+) AS v(isbn, quantity);
+
+COMMIT;
