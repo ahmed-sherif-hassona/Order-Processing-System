@@ -55,7 +55,7 @@ The **Online Bookstore / Order Processing System** is a PostgreSQL-backed web ap
 | **FR-AUTH-02** | `[Official]` | **User Login:** The system shall restrict login to registered users (Admins and Customers) by validating their credentials before granting access to role-appropriate functionality. |
 | **FR-AUTH-03** | `[Official]` | **Edit Personal Information:** The system shall allow an authenticated customer to update their personal information, including first name, last name, email address, phone number, shipping address, and password. |
 | **FR-AUTH-04** | `[Official]` | **Logout and Cart Clearing:** The system shall allow authenticated users to log out; when a customer logs out, the system shall immediately clear all items in their current shopping cart. |
-| **FR-AUTH-05** | `[Proposed]` | **Role Enforcement:** The system shall enforce role-based access control so that Customers cannot access Admin features or other customers' data, and Admins are provisioned separately from public customer self-registration. |
+| **FR-AUTH-05** | `[Proposed]` `[Agreed Decision]` | **Role Enforcement & Admin Provisioning:** The system shall enforce role-based access control so that Customers cannot access Admin features or other customers' data. *(Agreed project decision per [DEC-08](#9-ambiguities-and-design-decisions): public signup creates `Customer` accounts only, while `Admin` accounts are provisioned administratively.)* |
 
 ### 3.2 Book Catalog and Inventory Management (Admin)
 
@@ -96,7 +96,7 @@ The **Online Bookstore / Order Processing System** is a PostgreSQL-backed web ap
 | ID | Tag | Requirement Description |
 | :--- | :--- | :--- |
 | **FR-CHK-01** | `[Official]` | **Checkout Payment Input:** The system shall allow an authenticated customer to initiate checkout by providing a credit card number and expiry date. |
-| **FR-CHK-02** | `[Official]` `[Proposed]` | **Mock Payment Validation & Non-Persistence:** The system shall validate the provided credit card number and expiry date using mock/test validation rules (e.g., format/checksum and non-expired date) without ever storing real full credit card numbers or CVV values. |
+| **FR-CHK-02** | `[Official]` `[Agreed Decision]` | **Mock Payment Validation & Non-Persistence:** The system shall validate the provided credit card number and expiry date using mock/test validation only (no real payment gateway). *(Agreed project decision per [DEC-07](#9-ambiguities-and-design-decisions): validate card numbers using the Luhn algorithm, validate expiry dates in `MM/YY` format rejecting expired cards, never store full card numbers, `card_last4`, or CVV, and persist only the payment outcome/status.)* |
 | **FR-CHK-03** | `[Official]` | **Checkout Validation & Stock Deduction:** Upon checkout, the system shall verify that the cart is non-empty, payment validation succeeds, and every requested book has sufficient available stock; upon success, it shall deduct the purchased quantities from book stock, record the completed order, and clear the customer's cart. |
 | **FR-CHK-04** | `[Proposed]` | **Atomic Checkout:** Checkout shall execute atomically as a single database transaction—either all validations pass, all stock deductions succeed, and the order is recorded, or the entire transaction rolls back with no partial stock deduction or partial order creation. |
 | **FR-ORD-01** | `[Proposed]` | **Historical Price Preservation:** Completed order line items shall capture and preserve the book's selling price at the time of checkout so that later price changes to the book do not alter past orders or historical sales totals. |
@@ -108,7 +108,7 @@ The **Online Bookstore / Order Processing System** is a PostgreSQL-backed web ap
 | :--- | :--- | :--- |
 | **FR-RPT-01** | `[Official]` | **Sales Summary by Date Range:** Generate a report displaying the total number of books sold and the total sales amount within a user-specified start and end date range. |
 | **FR-RPT-02** | `[Official]` `[Agreed Decision]` | **Top 5 Customers (Last 3 Months):** Generate a report listing the top five (5) customers ranked by total purchase amount during the last three (3) months. *(Agreed project decision per [DEC-05](#9-ambiguities-and-design-decisions): uses a rolling three-month period ending at the report execution date, ranked by total purchase amount descending.)* |
-| **FR-RPT-03** | `[Official]` `[Agreed Decision]` | **Top 3 Selling Books in a Category:** Generate a report listing the top three (3) selling books within a selected valid category. *(Agreed project decision per [DEC-04](#9-ambiguities-and-design-decisions): uses all-time sales data ranked by total copies sold within the selected category.)* |
+| **FR-RPT-03** | `[Official]` `[Agreed Decision]` | **Top 3 Selling Books in a Category:** Generate a report listing the top three (3) selling books within a selected valid category. *(Agreed project decision per [DEC-04](#9-ambiguities-and-design-decisions): uses all-time sales data ranked by total copies sold descending, then ISBN ascending for deterministic tie-breaking.)* |
 | **FR-RPT-04** | `[Official]` `[Agreed Decision]` | **Publisher Order Count for a Book:** Generate a report displaying the total number of times a specific book (identified by ISBN) has been ordered from its publisher. *(Agreed project decision per [DEC-06](#9-ambiguities-and-design-decisions): counts all publisher orders for the selected book, including both `Pending` and `Confirmed` orders.)* |
 | **FR-RPT-05** | `[Official]` | **Pending Publisher Orders:** Generate a report listing all pending (unconfirmed) publisher replenishment orders, showing order ID, book ISBN, ordered quantity, and order date. |
 
@@ -133,16 +133,16 @@ The **Online Bookstore / Order Processing System** is a PostgreSQL-backed web ap
 | Rule ID | Tag | Business Rule |
 | :--- | :--- | :--- |
 | **BR-01** | `[Official]` | **Fixed Category Set:** A book's category must be one of: `Science`, `Art`, `Religion`, `History`, or `Geography`. No other category values are permitted. |
-| **BR-02** | `[Official]` | **Authorship & Publisher Cardinality:** Every book must have at least one author (one or more) and must be associated with a publisher having a name, address, and telephone number(s). |
+| **BR-02** | `[Official]` `[Agreed Decision]` | **Authorship & Publisher Cardinality:** Every book must have at least one author (one or more) and must be associated with a publisher having a name, address, and telephone number(s). *(Agreed project decision per [DEC-09](#9-ambiguities-and-design-decisions): every publisher must have at least one telephone number (`1..*`) in any committed final database state; temporary intermediate states may occur within a transaction or edit, but a committed state must not leave a publisher without a phone number.)* |
 | **BR-03** | `[Official]` | **Non-Negative Stock:** A book's stock quantity must always be greater than or equal to zero (`stock >= 0`). Any operation that would produce negative stock must be rejected. |
 | **BR-04** | `[Proposed]` | **Non-Negative Threshold & Positive Pricing:** A book's minimum stock threshold must be `>= 0`, its selling price must be `> 0`, and any cart or order item quantity must be a positive integer (`>= 1`). |
 | **BR-05** | `[Official]` `[Agreed Decision]` | **Automatic Replenishment Trigger:** When a book's stock drops below its minimum threshold, a publisher replenishment order is automatically created for a fixed reorder quantity. *(Agreed project decisions per [DEC-01](#9-ambiguities-and-design-decisions), [DEC-02](#9-ambiguities-and-design-decisions), and [DEC-03](#9-ambiguities-and-design-decisions): the fixed reorder quantity is **10 copies**; an order is created on stock updates only when `OLD.stock_quantity > minimum_stock` AND `NEW.stock_quantity < minimum_stock`. No order is created when stock becomes exactly equal to `minimum_stock`, when stock decreases while already at or below `minimum_stock`, or when a new book is inserted with initial stock below `minimum_stock`.)* |
 | **BR-06** | `[Official]` `[Proposed]` | **Single-Confirmation Replenishment:** Confirming a publisher replenishment order transitions its status from `Pending` to `Confirmed` and increases the book's stock by the ordered quantity exactly once. Already-confirmed orders cannot be confirmed again. |
 | **BR-07** | `[Official]` `[Proposed]` | **All-or-Nothing Checkout:** A customer checkout succeeds only if the cart is non-empty, payment validation passes, and every book in the cart has sufficient stock (`available_stock >= requested_quantity`). If any check fails, no stock is deducted and no order is created. |
 | **BR-08** | `[Proposed]` | **Immutable Historical Order Prices:** When an order is placed, the unit selling price of each book at that moment is permanently recorded on the order item. Later edits to a book's catalog price must never modify past order prices or historical revenue reports. |
-| **BR-09** | `[Official]` | **Cart Cleared on Logout:** A customer's shopping cart is ephemeral across sessions and must be cleared immediately upon logout. |
-| **BR-10** | `[Proposed]` `[Agreed Decision]` | **Strict Authorization Boundaries:** Only Admins may add/edit books, modify stock, confirm publisher orders, or run administrative reports. Customers may only view/edit their own profile, manage their own cart, check out their own cart, and view their own order history. *(Agreed project decision per [DEC-08](#9-ambiguities-and-design-decisions): unauthenticated visitors may browse and search books, but must authenticate for any customer-specific or Admin operation.)* |
-| **BR-11** | `[Proposed]` | **No Real Card Storage:** Credit card validation at checkout is strictly mock/test-based for this academic project. Full credit card numbers and CVV values must never be stored. |
+| **BR-09** | `[Official]` `[Agreed Decision]` | **Cart Cleared on Logout:** A customer's shopping cart is ephemeral across sessions and must be cleared immediately upon explicit customer logout. *(Agreed project decision per [DEC-10](#9-ambiguities-and-design-decisions): session-expiration cart clearing is not a mandatory requirement.)* |
+| **BR-10** | `[Proposed]` `[Agreed Decision]` | **Strict Authorization Boundaries:** Only Admins may add/edit books, modify stock, confirm publisher orders, or run administrative reports. Customers may only view/edit their own profile, manage their own cart, check out their own cart, and view their own order history. *(Agreed project decision per [DEC-08](#9-ambiguities-and-design-decisions): unauthenticated visitors may browse and search books, public signup creates `Customer` accounts only, Admin accounts are provisioned administratively, and authentication is required for any customer-specific or Admin operation.)* |
+| **BR-11** | `[Agreed Decision]` | **Mock Payment Validation & No Card Storage:** Credit card validation at checkout is strictly mock/test-based (Luhn algorithm + `MM/YY` non-expired check; no real payment gateway). Full credit card numbers, `card_last4`, and CVV values must never be stored; only the payment outcome/status is persisted (`DEC-07`). |
 | **BR-12** | `[Official]` | **External Publishers:** Publishers are external entities and do not hold user accounts or login credentials in the system. |
 
 ---
@@ -155,9 +155,9 @@ The **Online Bookstore / Order Processing System** is a PostgreSQL-backed web ap
 
 1. **User (Admin / Customer)**
    - Unique identifier, username (unique), password hash, role (`Admin` or `Customer`).
-   - Customer profile attributes `[Official]`: first name, last name, email address (unique `[Proposed]`), phone number, shipping address.
-2. **Publisher**
-   - Unique identifier, publisher name `[Official]`, address `[Official]`, one or more telephone numbers `[Official]`.
+   - Customer profile attributes `[Official]`: first name, last name, email address (unique `[Proposed]`), phone number, shipping address *(required for `Customer`, optional for `Admin` `[Agreed Decision]`)*.
+2. **Publisher & Publisher Phone**
+   - Unique identifier, publisher name `[Official]`, address `[Official]`, and one or more telephone numbers `[Official]` modeled via a separate `PUBLISHER_PHONE` entity (`1..*` in any committed final database state `[Agreed Decision]`).
 3. **Author**
    - Unique identifier, author name `[Official]`.
 4. **Book**
@@ -166,27 +166,28 @@ The **Online Bookstore / Order Processing System** is a PostgreSQL-backed web ap
    - Associated Customer `[Official]`, list of Cart Items where each item references a Book (ISBN) and a positive quantity `[Official]`.
    - Derived display values: unit selling price (from current Book catalog), line subtotal (`quantity * current_unit_price`), and total cart price `[Official]`.
 6. **Customer Order & Order Item**
-   - **Customer Order:** unique order number `[Official]`, associated Customer `[Official]`, order date/timestamp `[Official]`, total order price `[Official]`, non-sensitive payment confirmation metadata (e.g., validation status / masked last 4 digits if desired—never full card number or CVV) `[Proposed]`.
+   - **Customer Order:** unique order number `[Official]`, associated Customer `[Official]`, order date/timestamp `[Official]`, total order price `[Official]`, minimal mock payment validation outcome/status only (never full card number, `card_last4`, or CVV) `[Agreed Decision]`.
    - **Order Item:** associated Customer Order, Book (ISBN) `[Official]`, quantity purchased `[Official]`, historical unit selling price captured at checkout `[Proposed]`.
 7. **Publisher Replenishment Order**
-   - Unique order ID `[Official]`, associated Book (ISBN) `[Official]`, associated Publisher (derived from or linked to the book) `[Official]`, ordered quantity (fixed reorder quantity `[Official]`; agreed at 10 copies `[Agreed Decision]`), order date/timestamp `[Official]`, status (`Pending` or `Confirmed`) `[Official]`, confirmation date/timestamp `[Proposed]`.
+   - Unique order ID `[Official]`, associated Book (ISBN) `[Official]`, associated Publisher (snapshotted from the book at order creation time for historical accuracy) `[Official]` `[Agreed Decision]`, ordered quantity (fixed reorder quantity `[Official]`; agreed at 10 copies `[Agreed Decision]`), order date/timestamp `[Official]`, status (`Pending` or `Confirmed`) `[Official]`, confirmation date/timestamp `[Proposed]`, optional confirming Admin user reference `[Proposed]` *(proposed enhancement, not an official requirement)*.
 
 ### 6.2 Key Conceptual Relationships
 
 - **Publisher — Book (`1 : N`):** Each book is published by one publisher; a publisher can publish many books.
-- **Publisher — Telephone Number (`1 : N`) `[Proposed]`:** A publisher can have one or more telephone numbers (reflecting the assignment's plural "telephone numbers").
+- **Publisher — Publisher Phone (`1 : N`, `1..*`) `[Agreed Decision]`:** Each publisher must have one or more telephone numbers in any committed final database state (temporary intermediate states may occur within a transaction/edit).
 - **Book — Author (`M : N`):** Each book has **one or more** authors; an author may write multiple books.
 - **Customer — Shopping Cart (`1 : 1` active cart):** Each customer has at most one active shopping cart, containing zero or more distinct books as cart items.
 - **Customer — Customer Order (`1 : N`):** A customer can place many orders; each order belongs to exactly one customer.
 - **Customer Order — Book (via Order Item, `M : N`):** Each order contains one or more books with quantities and historical unit prices.
-- **Book — Publisher Replenishment Order (`1 : N`):** A book can have zero or more replenishment orders over time; each replenishment order is for one specific book from its publisher.
+- **Book — Publisher Replenishment Order (`1 : N`):** A book can have zero or more replenishment orders over time; each replenishment order is for one specific book.
+- **Publisher — Publisher Replenishment Order (`1 : N`) `[Agreed Decision]`:** Each replenishment order snapshots the publisher that received it, preserving historical accuracy even if the book's publisher is later changed.
 
 ---
 
 ## 7. Main System Workflows
 
 ### 7.1 Customer Registration, Login, and Profile Management
-1. **Registration:** Unauthenticated user submits username, password, first name, last name, email, phone, and shipping address. System validates uniqueness and required fields, hashes the password, creates a `Customer` account, and confirms registration.
+1. **Registration:** Unauthenticated user submits username, password, first name, last name, email, phone, and shipping address. System validates uniqueness and required fields, hashes the password, creates a `Customer` account (public signup creates `Customer` accounts only; Admin accounts are provisioned administratively per `DEC-08`), and confirms registration.
 2. **Login:** Registered user submits credentials. System verifies username and password hash and establishes an authenticated session scoped to their role (`Admin` or `Customer`).
 3. **Profile Update:** Authenticated customer edits personal details and/or password. System validates inputs, re-hashes the password if changed, and saves updates strictly to the authenticated customer's own record.
 
@@ -200,7 +201,7 @@ The **Online Bookstore / Order Processing System** is a PostgreSQL-backed web ap
 1. Customer opens checkout and enters a credit card number and expiry date.
 2. System initiates an atomic transaction:
    - Verifies the cart is not empty.
-   - Runs mock/test validation on the credit card number format and confirms the expiry date has not passed (without storing the full card number or CVV).
+   - Runs mock/test validation on the credit card number using the **Luhn algorithm** and validates the expiry date in **`MM/YY`** format, rejecting expired cards (no real payment gateway; never stores full card number, `card_last4`, or CVV—persists only the payment outcome/status per `DEC-07`).
    - Locks/checks stock for every book in the cart to confirm `available_stock >= requested_quantity`.
    - If any validation fails, the entire transaction rolls back and returns a clear error; stock and cart remain unchanged.
    - Deducts each item's quantity from the corresponding book's stock.
@@ -225,7 +226,7 @@ The **Online Bookstore / Order Processing System** is a PostgreSQL-backed web ap
 2. Admin selects a `Pending` order and clicks Confirm.
 3. Within an atomic transaction, the system verifies the order's current status is `Pending`.
    - If already `Confirmed`, the system rejects the request and makes no stock change (`BR-06`).
-   - If `Pending`, the system updates the order status to `Confirmed` (recording confirmation time) and increases the book's stock by the order's quantity.
+   - If `Pending`, the system updates the order status to `Confirmed` (recording confirmation time, and optionally the confirming Admin user `[Proposed]`) and increases the book's stock by the order's quantity.
 
 ### 7.7 Administrative Report Generation
 1. Admin selects one of the five reports and provides required parameters (e.g., date range for Report 1, category for Report 3, ISBN for Report 4).
@@ -244,7 +245,7 @@ The **Online Bookstore / Order Processing System** is a PostgreSQL-backed web ap
 - Cart item quantity `>= 1`, Customer order item quantity `>= 1`, Publisher replenishment order quantity `> 0`.
 - Publication year must be a valid reasonable year (e.g., `> 0` and `<= current_year` `[Proposed]`).
 - Publisher replenishment order status must be in `{'Pending', 'Confirmed'}`.
-- Credit card expiry date must not be in the past at the moment of checkout `[Proposed]`.
+- Credit card number must pass Luhn validation and expiry date (`MM/YY`) must not be in the past at the moment of checkout `[Agreed Decision]`.
 
 ### 8.2 Uniqueness and Entity Integrity
 - Every book is uniquely identified by its ISBN.
@@ -254,9 +255,11 @@ The **Online Bookstore / Order Processing System** is a PostgreSQL-backed web ap
 
 ### 8.3 Referential Integrity
 - Every book must reference an existing publisher and have at least one associated author.
+- Every publisher must have at least one telephone number in any committed final database state (temporary intermediate states may occur during a transaction or edit) `[Agreed Decision]`.
 - Every cart item, customer order item, and publisher replenishment order must reference an existing book.
 - Every cart and customer order must reference an existing customer.
-- Books referenced by completed customer orders or publisher replenishment orders must not be hard-deleted in a way that corrupts historical orders or reporting `[Proposed]`.
+- Books referenced by completed customer orders (`ORDER_ITEM`) or publisher replenishment orders (`PUBLISHER_ORDER`) must be protected from deletion (`RESTRICT`) to preserve historical orders and reporting `[Agreed Decision]`.
+- Publishers referenced by `BOOK` or `PUBLISHER_ORDER` must be protected from deletion (`RESTRICT`) to preserve catalog integrity and historical publisher-order records `[Agreed Decision]`.
 
 ### 8.4 Transactional and Concurrency Integrity
 - **Atomic Checkout:** All stock checks, stock deductions, automatic replenishment order insertions, order/item creation, and cart clearing happen in one atomic transaction.
@@ -266,7 +269,7 @@ The **Online Bookstore / Order Processing System** is a PostgreSQL-backed web ap
 ### 8.5 Security and Authorization Integrity
 - Customers must be blocked (HTTP 403 / authorization error) from all Admin endpoints, stock management actions, publisher order confirmations, and administrative reports.
 - Customers must be blocked from viewing or modifying another customer's profile, shopping cart, or order history (ownership verified against the authenticated session user, never trusting client-supplied customer IDs alone).
-- Full credit card numbers and CVV values must never be stored in the database or logs.
+- Full credit card numbers, `card_last4`, and CVV values must never be stored in the database or logs; only minimal payment validation outcome/status is persisted (`DEC-07`).
 
 ---
 
@@ -279,13 +282,15 @@ The following items are either unspecified or ambiguous in the official assignme
 | **DEC-01** | **Fixed Reorder Quantity** | `[Agreed Decision]` | The assignment mandates using a "fixed reorder quantity" for automatic publisher orders, but does **not** specify the exact number. | **Agreed:** Use a fixed reorder quantity of **10 copies** per automatically generated publisher replenishment order. |
 | **DEC-02** | **Threshold-Crossing Condition & Repeated Drops** | `[Agreed Decision]` | Two related ambiguities exist: **(1) Boundary:** Does replenishment trigger strictly when stock drops below the threshold or also when it equals the threshold? **(2) Repeated drops:** Should another order be created if stock decreases while already at or below the threshold? | **Agreed:** Create a publisher order on stock updates **only** when `OLD.stock_quantity > minimum_stock` AND `NEW.stock_quantity < minimum_stock`. No order is created when stock becomes exactly equal to `minimum_stock` or when it decreases while already at or below `minimum_stock`. |
 | **DEC-03** | **Initial Stock Below Threshold on Book Creation** | `[Agreed Decision]` | If an Admin adds a brand-new book with initial `stock < threshold`, should a publisher replenishment order be created immediately? | **Agreed:** Do **not** automatically create a publisher order when a new book is inserted, even if its initial stock is below `minimum_stock`. Automatic replenishment is triggered by qualifying stock updates only. |
-| **DEC-04** | **Report 3 Ranking Metric & Tie-Breaking** | `[Agreed Decision]` *(Tie-breaking `[Proposed]`)* | "Top three selling books in a selected category" does not specify whether ranking is by **total units sold** or **total sales revenue**, whether a time window applies, or how ties are broken. | **Agreed:** Use **all-time sales data** and rank books by **total copies sold** within the selected category. *(Unresolved detail `[Proposed]`: break ties deterministically by total revenue descending, then ISBN ascending.)* |
+| **DEC-04** | **Report 3 Ranking Metric & Tie-Breaking** | `[Agreed Decision]` | "Top three selling books in a selected category" does not specify whether ranking is by **total units sold** or **total sales revenue**, whether a time window applies, or how ties are broken. | **Agreed:** Use **all-time sales data**, ranked by **total copies sold descending**, then **ISBN ascending** for deterministic tie-breaking. |
 | **DEC-05** | **Report 2 ("Last Three Months") Window** | `[Agreed Decision]` | "Last three months" could mean a rolling 3-month interval ending at execution time or the last 3 completed calendar months. | **Agreed:** Use a **rolling three-month period** ending at the report execution date, ranked by total purchase amount in descending order. |
 | **DEC-06** | **Report 4 ("Number of Times Ordered from Publisher")** | `[Agreed Decision]` | Does "number of times a specific book was ordered from its publisher" count all replenishment orders (`Pending` + `Confirmed`) or only `Confirmed` orders? | **Agreed:** Count **all** publisher orders for the selected book, including both `Pending` and `Confirmed` orders. |
-| **DEC-07** | **Mock Credit Card Validation Rules** | `[Proposed]` | The assignment requires checkout with credit card number and expiry date without specifying validation rules or storage. | **Proposed (unresolved):** Validate card number format (e.g., 13–19 digits passing Luhn check or test-card pattern) and expiry date (`MM/YY` in the current or future month). **Never** store full card numbers or CVV; optionally store only a validation flag or masked last 4 digits. |
-| **DEC-08** | **Guest Search & Admin Provisioning** | `[Agreed Decision]` *(Admin provisioning `[Proposed]`)* | The assignment states "Login for registered users only" and lists search under both Admin and Customer. It does not specify whether guests can search before logging in, nor how Admins are created. | **Agreed:** Allow **unauthenticated visitors** to search and browse books; require authentication for customer-specific operations (cart management, checkout, profile management, order history) and all Admin operations. *(Unresolved detail `[Proposed]`: provision Admin accounts via seed data/manual setup rather than public self-registration.)* |
-| **DEC-09** | **Multiple Publisher Telephone Numbers** | `[Proposed]` | The assignment states publishers have "telephone numbers" (plural). | **Proposed (unresolved):** Model publisher telephone numbers as a multi-valued attribute (one-to-many) so a publisher can store one or more phone numbers. |
-| **DEC-10** | **Cart Clearing on Session Timeout** | `[Proposed]` | The assignment explicitly requires clearing the cart on logout, but does not mention automatic session expiration. | **Proposed (unresolved):** Always clear the cart on explicit logout (`FR-AUTH-04`). Optionally clear on session expiration if server-side session expiry hooks are used. |
+| **DEC-07** | **Mock Credit Card Validation & Storage** | `[Agreed Decision]` | The assignment requires checkout with credit card number and expiry date without specifying validation rules or storage. | **Agreed:** Validate card numbers using the **Luhn algorithm** and expiry dates in **`MM/YY`** format (rejecting expired cards). Mock validation only—no real payment gateway. **Never** store full card numbers, `card_last4`, or CVV; persist only the payment outcome/status. |
+| **DEC-08** | **Guest Search & Admin Provisioning** | `[Agreed Decision]` | The assignment states "Login for registered users only" and lists search under both Admin and Customer. It does not specify whether guests can search before logging in, nor how Admins are created. | **Agreed:** Allow **unauthenticated visitors** to search and browse books; require authentication for customer-specific operations (cart management, checkout, profile management, order history) and all Admin operations. Public signup creates `Customer` accounts only; `Admin` accounts are provisioned administratively. |
+| **DEC-09** | **Multiple Publisher Telephone Numbers** | `[Agreed Decision]` | The assignment states publishers have "telephone numbers" (plural). | **Agreed:** Model publisher telephone numbers as a separate `PUBLISHER_PHONE` entity (`1..*`). Every publisher must have at least one phone number in any committed final database state (temporary intermediate states may be allowed during a transaction/edit). |
+| **DEC-10** | **Cart Clearing on Session Timeout** | `[Agreed Decision]` | The assignment explicitly requires clearing the cart on logout, but does not mention automatic session expiration. | **Agreed:** Clear cart items on **explicit customer logout** (`FR-AUTH-04`). Do not introduce session-expiration cart clearing as a mandatory requirement. |
+| **DEC-11** | **Historical Book & Publisher Deletion Protection** | `[Agreed Decision]` | Deleting books or publishers referenced by historical orders would corrupt order history and reports. | **Agreed:** Use `RESTRICT` referential behavior to prevent deleting any `BOOK` referenced by `ORDER_ITEM` or `PUBLISHER_ORDER`, and prevent deleting any `PUBLISHER` referenced by `BOOK` or `PUBLISHER_ORDER`. |
+| **DEC-12** | **Publisher Order Confirmation Audit (`confirmed_by`)** | `[Proposed]` | Optional auditability of which Admin confirmed a replenishment order. | **Proposed enhancement (not an official requirement):** Optionally store a nullable `confirmed_by` Admin user reference on `PUBLISHER_ORDER` when confirmed. |
 
 ---
 
@@ -302,7 +307,7 @@ Each scenario below defines observable pass/fail criteria mapped to the function
 | **AT-05** | `FR-AUTH-01`, `FR-AUTH-02`, `FR-AUTH-03` | No account exists for `alice`. | (a) Attempt login as `alice`. (b) Register `alice` with all required fields. (c) Log in as `alice`. (d) Update shipping address and password; log out and log in with new password. | (a) Login rejected. (b) Registration succeeds. (c) Login succeeds. (d) Profile updated; old password fails and new password succeeds. |
 | **AT-06** | `FR-SRCH-01`, `DEC-08` | Books exist across multiple categories, authors, and publishers. | (a) Search as an unauthenticated visitor (guest), as Customer, and as Admin by: ISBN, title, category, author, and publisher. (b) As an unauthenticated visitor, attempt to add a book to cart, check out, or view order history. | (a) Each criterion accurately returns all matching books and excludes non-matching books for all three user states. (b) Customer-specific actions are denied until the visitor authenticates. |
 | **AT-07** | `FR-CART-01`, `FR-CART-02`, `FR-CART-03`, `FR-CART-04`, `BR-09` | Logged in as Customer `alice`. | Add 2 copies of Book A (\$20) and 1 copy of Book B (\$15). View cart. Remove Book B. View cart. Log out and log back in. | Cart shows individual prices and total (\$55), then updates to \$40 after removal. After logout and re-login, cart is empty. |
-| **AT-08** | `FR-CHK-01`, `FR-CHK-02`, `FR-CHK-03`, `FR-CHK-04`, `BR-07`, `BR-11` | Customer `alice` has Book A (qty 2, stock 5) and Book B (qty 3, stock 2) in cart. | (a) Attempt checkout with valid test card. (b) Adjust Book B qty to 2, attempt checkout with an expired card. (c) Retry with valid test card and future expiry date. | (a) Checkout fails atomically due to insufficient stock for Book B; Book A's stock remains `5` and no order is created. (b) Checkout fails due to expired card; stock unchanged. (c) Checkout succeeds; Book A stock becomes `3`, Book B stock becomes `0`, order is created, cart is cleared, and no full card number/CVV is stored. |
+| **AT-08** | `FR-CHK-01`, `FR-CHK-02`, `FR-CHK-03`, `FR-CHK-04`, `BR-07`, `BR-11`, `DEC-07` | Customer `alice` has Book A (qty 2, stock 5) and Book B (qty 3, stock 2) in cart. | (a) Attempt checkout with a Luhn-valid test card. (b) Adjust Book B qty to 2; attempt checkout with a Luhn-invalid card and then with an expired `MM/YY` date. (c) Retry with a Luhn-valid test card and future `MM/YY` expiry date. | (a) Checkout fails atomically due to insufficient stock for Book B; Book A's stock remains `5` and no order is created. (b) Checkout fails on invalid Luhn or expired `MM/YY`; stock unchanged. (c) Checkout succeeds; Book A stock becomes `3`, Book B stock becomes `0`, order is created, cart is cleared, and only payment outcome/status is stored (no full card number, `card_last4`, or CVV). |
 | **AT-09** | `FR-ORD-01`, `FR-ORD-02`, `BR-08` | Customer `alice` completed an order containing Book A at \$20. | Admin updates Book A's selling price to \$30. `alice` views her order history. | `alice`'s past order still displays Book A's historical unit price of \$20 and the original order total. |
 | **AT-10** | `FR-AUTH-05`, `BR-10` | Logged in as Customer `alice`; Customer `bob` has existing orders. | Attempt to: (a) access Admin book-creation endpoint, (b) confirm a publisher order, (c) run Admin reports, (d) view `bob`'s order history or edit `bob`'s profile. | All four attempts are denied with an authorization error. |
-| **AT-11** | `FR-RPT-01` – `FR-RPT-05`, `DEC-04`, `DEC-05`, `DEC-06` | Seeded dataset with known orders across dates/categories/customers and pending/confirmed publisher orders. | Logged in as Admin, run all 5 reports. | (1) Exact total books sold and revenue for date range; (2) Top 5 customers over rolling 3-month period ending at execution date, ranked by total purchase amount descending; (3) Top 3 selling books in selected category across all-time sales ranked by total copies sold; (4) Exact count of all publisher orders (`Pending` + `Confirmed`) for chosen ISBN; (5) All and only `Pending` publisher orders with order ID, ISBN, quantity, and date. |
+| **AT-11** | `FR-RPT-01` – `FR-RPT-05`, `DEC-04`, `DEC-05`, `DEC-06` | Seeded dataset with known orders across dates/categories/customers and pending/confirmed publisher orders. | Logged in as Admin, run all 5 reports. | (1) Exact total books sold and revenue for date range; (2) Top 5 customers over rolling 3-month period ending at execution date, ranked by total purchase amount descending; (3) Top 3 selling books in selected category across all-time sales ranked by total copies sold descending, then ISBN ascending; (4) Exact count of all publisher orders (`Pending` + `Confirmed`) for chosen ISBN; (5) All and only `Pending` publisher orders with order ID, ISBN, quantity, and date. |
