@@ -285,7 +285,7 @@ Represents a replenishment order placed with a publisher for a single book when 
 | `order_date` | Timestamp | — | Yes | No | Timestamp when the replenishment order was created (`FR-RPT-05`). |
 | `status` | Enum / String | — | Yes | No | Restricted to `{'Pending', 'Confirmed'}` (`BR-06`). |
 | `confirmed_at` | Timestamp | — | No | No | `NULL` while `Pending`; populated once when an Admin confirms the order (`BR-06`). |
-| `confirmed_by` | Integer | FK | No | No | **Proposed enhancement (not an official requirement):** Optional reference to `USER.user_id` (`role = 'Admin'`) recording which Admin confirmed the order; `NULL` while `Pending`. |
+| `confirmed_by` | Integer | FK | No | No | **Proposed enhancement (not implemented in final schema):** Optional conceptual reference to `USER.user_id` (`role = 'Admin'`); intentionally omitted from `database/schema.sql`. |
 
 - **Foreign Keys:** `isbn` → `BOOK(isbn)`, `publisher_id` → `PUBLISHER(publisher_id)`, `confirmed_by` → `USER(user_id)` *(optional, proposed enhancement)*.
 

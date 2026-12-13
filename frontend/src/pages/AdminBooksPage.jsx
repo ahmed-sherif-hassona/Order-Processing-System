@@ -24,8 +24,8 @@ export default function AdminBooksPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [search, setSearch] = useState({ title: '', isbn: '', category: '' });
-  const [appliedSearch, setAppliedSearch] = useState({ title: '', isbn: '', category: '' });
+  const [search, setSearch] = useState({ title: '', isbn: '', category: '', author: '', publisher: '' });
+  const [appliedSearch, setAppliedSearch] = useState({ title: '', isbn: '', category: '', author: '', publisher: '' });
 
   const [editingIsbn, setEditingIsbn] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -38,6 +38,8 @@ export default function AdminBooksPage() {
     if (criteria.title.trim()) params.set('title', criteria.title.trim());
     if (criteria.isbn.trim()) params.set('isbn', criteria.isbn.trim());
     if (criteria.category) params.set('category', criteria.category);
+    if (criteria.author.trim()) params.set('author', criteria.author.trim());
+    if (criteria.publisher.trim()) params.set('publisher', criteria.publisher.trim());
 
     const data = await api.get(`/books?${params.toString()}`);
     setBooks(data.books || []);
@@ -89,7 +91,7 @@ export default function AdminBooksPage() {
   }
 
   async function handleClearSearch() {
-    const cleared = { title: '', isbn: '', category: '' };
+    const cleared = { title: '', isbn: '', category: '', author: '', publisher: '' };
     setSearch(cleared);
     setAppliedSearch(cleared);
     setError('');
@@ -394,6 +396,26 @@ export default function AdminBooksPage() {
                 </option>
               ))}
             </select>
+          </div>
+          <div className="form-group">
+            <label htmlFor="adm-search-author">Author</label>
+            <input
+              id="adm-search-author"
+              type="text"
+              placeholder="e.g. Ritchie"
+              value={search.author}
+              onChange={(e) => setSearch((p) => ({ ...p, author: e.target.value }))}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="adm-search-publisher">Publisher</label>
+            <input
+              id="adm-search-publisher"
+              type="text"
+              placeholder="e.g. MIT Press"
+              value={search.publisher}
+              onChange={(e) => setSearch((p) => ({ ...p, publisher: e.target.value }))}
+            />
           </div>
           <div className="search-actions">
             <button type="submit" className="btn-primary">

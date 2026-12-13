@@ -5,15 +5,16 @@
 BEGIN;
 
 -- Users: 1 Admin (nullable phone/shipping_address) + 6 Customers
+-- Local academic demo accounts (bcrypt hashes only; see README.md for demo login details)
 INSERT INTO users (username, password_hash, role, first_name, last_name, email, phone, shipping_address)
 VALUES
-    ('admin', '$2b$10$seedAdminHashPlaceholder000000000000000000000000000000', 'Admin',    'System', 'Admin',   'admin@bookstore.local', NULL,           NULL),
-    ('alice', '$2b$10$seedAliceHashPlaceholder000000000000000000000000000000', 'Customer', 'Alice',  'Morgan',  'alice@example.com',     '555-0101',     '101 Maple St, Cairo'),
-    ('bob',   '$2b$10$seedBobHashPlaceholder00000000000000000000000000000000', 'Customer', 'Bob',    'Carter',  'bob@example.com',       '555-0102',     '202 Oak Ave, Cairo'),
-    ('carol', '$2b$10$seedCarolHashPlaceholder000000000000000000000000000000', 'Customer', 'Carol',  'Hayes',   'carol@example.com',     '555-0103',     '303 Cedar Rd, Giza'),
-    ('dave',  '$2b$10$seedDaveHashPlaceholder0000000000000000000000000000000', 'Customer', 'Dave',   'Lin',     'dave@example.com',      '555-0104',     '404 Pine Blvd, Alexandria'),
-    ('eve',   '$2b$10$seedEveHashPlaceholder00000000000000000000000000000000', 'Customer', 'Eve',    'Nasser',  'eve@example.com',       '555-0105',     '505 Nile Corniche, Cairo'),
-    ('frank', '$2b$10$seedFrankHashPlaceholder000000000000000000000000000000', 'Customer', 'Frank',  'Sami',    'frank@example.com',     '555-0106',     '606 Palm Dr, Giza');
+    ('admin', '$2b$10$lizZ.CAB3iP4MH1mm.BYie3RqA4rVnsa.6skPjW2MsfofkLGCRTEa', 'Admin',    'System', 'Admin',   'admin@bookstore.local', NULL,           NULL),
+    ('alice', '$2b$10$/HzE1LCnvK43koQ3NZV3LOTUhhSvhhdd7LAniUyzYFvpIyscbakmm', 'Customer', 'Alice',  'Morgan',  'alice@example.com',     '555-0101',     '101 Maple St, Cairo'),
+    ('bob',   '$2b$10$/HzE1LCnvK43koQ3NZV3LOTUhhSvhhdd7LAniUyzYFvpIyscbakmm', 'Customer', 'Bob',    'Carter',  'bob@example.com',       '555-0102',     '202 Oak Ave, Cairo'),
+    ('carol', '$2b$10$/HzE1LCnvK43koQ3NZV3LOTUhhSvhhdd7LAniUyzYFvpIyscbakmm', 'Customer', 'Carol',  'Hayes',   'carol@example.com',     '555-0103',     '303 Cedar Rd, Giza'),
+    ('dave',  '$2b$10$/HzE1LCnvK43koQ3NZV3LOTUhhSvhhdd7LAniUyzYFvpIyscbakmm', 'Customer', 'Dave',   'Lin',     'dave@example.com',      '555-0104',     '404 Pine Blvd, Alexandria'),
+    ('eve',   '$2b$10$/HzE1LCnvK43koQ3NZV3LOTUhhSvhhdd7LAniUyzYFvpIyscbakmm', 'Customer', 'Eve',    'Nasser',  'eve@example.com',       '555-0105',     '505 Nile Corniche, Cairo'),
+    ('frank', '$2b$10$/HzE1LCnvK43koQ3NZV3LOTUhhSvhhdd7LAniUyzYFvpIyscbakmm', 'Customer', 'Frank',  'Sami',    'frank@example.com',     '555-0106',     '606 Palm Dr, Giza');
 
 -- Publishers
 INSERT INTO publishers (name, address)

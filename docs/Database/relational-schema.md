@@ -109,7 +109,7 @@ Stores catalog metadata, current selling price, inventory level, and replenishme
 
 | Column | PostgreSQL Type | PK / FK | NOT NULL | UNIQUE | Default | CHECK / Domain Rule |
 | :--- | :--- | :--- | :-: | :-: | :--- | :--- |
-| `isbn` | `VARCHAR(20)` | PK | Yes | Yes (PK) | None | Trimmed length `> 0` (ISBN-10 / ISBN-13 natural key) |
+| `isbn` | `VARCHAR(13)` | PK | Yes | Yes (PK) | None | Normalized ISBN-10 or ISBN-13 (no hyphens/spaces): `^([0-9]{9}[0-9X]\|(978\|979)[0-9]{10})$` |
 | `title` | `VARCHAR(255)` | — | Yes | No | None | Trimmed length `> 0` |
 | `publisher_id` | `INTEGER` | FK | Yes | No | None | References `publishers(publisher_id)` |
 | `publication_year` | `SMALLINT` | — | Yes | No | None | `publication_year > 0` *(dynamic upper bound `<= current_year` noted in Section 5)* |
@@ -131,7 +131,7 @@ Associative table resolving the many-to-many relationship between `books` and `a
 
 | Column | PostgreSQL Type | PK / FK | NOT NULL | UNIQUE | Default | CHECK / Domain Rule |
 | :--- | :--- | :--- | :-: | :-: | :--- | :--- |
-| `isbn` | `VARCHAR(20)` | PK, FK | Yes | Composite (PK) | None | References `books(isbn)` |
+| `isbn` | `VARCHAR(13)` | PK, FK | Yes | Composite (PK) | None | References `books(isbn)` |
 | `author_id` | `INTEGER` | PK, FK | Yes | Composite (PK) | None | References `authors(author_id)` |
 
 - **Primary Key:** Composite `(isbn, author_id)`
@@ -167,7 +167,7 @@ Stores books and quantities currently in a customer's active shopping cart. Unit
 | Column | PostgreSQL Type | PK / FK | NOT NULL | UNIQUE | Default | CHECK / Domain Rule |
 | :--- | :--- | :--- | :-: | :-: | :--- | :--- |
 | `cart_id` | `INTEGER` | PK, FK | Yes | Composite (PK) | None | References `carts(cart_id)` |
-| `isbn` | `VARCHAR(20)` | PK, FK | Yes | Composite (PK) | None | References `books(isbn)` |
+| `isbn` | `VARCHAR(13)` | PK, FK | Yes | Composite (PK) | None | References `books(isbn)` |
 | `quantity` | `INTEGER` | — | Yes | No | None | `quantity >= 1` (`BR-04`) |
 
 - **Primary Key:** Composite `(cart_id, isbn)`
@@ -204,7 +204,7 @@ Stores individual books purchased in a `customer_orders` record, preserving the 
 | Column | PostgreSQL Type | PK / FK | NOT NULL | UNIQUE | Default | CHECK / Domain Rule |
 | :--- | :--- | :--- | :-: | :-: | :--- | :--- |
 | `order_id` | `INTEGER` | PK, FK | Yes | Composite (PK) | None | References `customer_orders(order_id)` |
-| `isbn` | `VARCHAR(20)` | PK, FK | Yes | Composite (PK) | None | References `books(isbn)` |
+| `isbn` | `VARCHAR(13)` | PK, FK | Yes | Composite (PK) | None | References `books(isbn)` |
 | `quantity` | `INTEGER` | — | Yes | No | None | `quantity >= 1` (`BR-04`) |
 | `unit_price` | `NUMERIC(10, 2)` | — | Yes | No | None | `unit_price > 0`; historical snapshot copied from `books.selling_price` at checkout |
 
@@ -223,24 +223,23 @@ Stores single-book replenishment orders sent to publishers, snapshotting `publis
 | Column | PostgreSQL Type | PK / FK | NOT NULL | UNIQUE | Default | CHECK / Domain Rule |
 | :--- | :--- | :--- | :-: | :-: | :--- | :--- |
 | `publisher_order_id` | `INTEGER` (identity) | PK | Yes | Yes (PK) | Auto-generated | Unique replenishment order ID (`FR-RPT-05`) |
-| `isbn` | `VARCHAR(20)` | FK | Yes | No | None | References `books(isbn)` |
+| `isbn` | `VARCHAR(13)` | FK | Yes | No | None | References `books(isbn)` |
 | `publisher_id` | `INTEGER` | FK | Yes | No | None | References `publishers(publisher_id)` (historical publisher snapshot) |
-| `quantity` | `INTEGER` | — | Yes | No | `10` | `quantity > 0` (fixed at `10` copies for automatic replenishment per `DEC-01`) |
+| `quantity` | `INTEGER` | — | Yes | No | `10` | `quantity = 10` (fixed reorder quantity per `DEC-01`) |
 | `order_date` | `TIMESTAMPTZ` | — | Yes | No | Current timestamp | Replenishment order creation timestamp (`FR-RPT-05`) |
 | `status` | `VARCHAR(20)` | — | Yes | No | `'Pending'` | Must be `'Pending'` or `'Confirmed'` (`BR-06`) |
 | `confirmed_at` | `TIMESTAMPTZ` | — | No | No | `NULL` | Must be `NULL` when `'Pending'`; non-null and `>= order_date` when `'Confirmed'` |
-| `confirmed_by` | `INTEGER` | FK | No | No | `NULL` | **Proposed enhancement (`DEC-12`, not official):** Optional Admin `users(user_id)` who confirmed the order; must be `NULL` when `'Pending'` |
 
 - **Primary Key:** `(publisher_order_id)`
 - **Foreign Keys:**
   - `isbn` → `books(isbn)` (`ON DELETE RESTRICT`, `ON UPDATE RESTRICT`) — preserves replenishment history (`DEC-11`).
   - `publisher_id` → `publishers(publisher_id)` (`ON DELETE RESTRICT`, `ON UPDATE RESTRICT`) — preserves historical publisher-order records (`DEC-11`).
-  - `confirmed_by` → `users(user_id)` (`ON DELETE RESTRICT`, `ON UPDATE RESTRICT`) *(optional, proposed enhancement `DEC-12`)*.
 - **UNIQUE Constraints:** Covered by PK `(publisher_order_id)`.
 - **Table-Level CHECK Constraints:**
   - **Confirmation state consistency:**
-    - If `status = 'Pending'`, then `confirmed_at IS NULL` AND `confirmed_by IS NULL`.
+    - If `status = 'Pending'`, then `confirmed_at IS NULL`.
     - If `status = 'Confirmed'`, then `confirmed_at IS NOT NULL` AND `confirmed_at >= order_date`.
+- **Omitted Proposed Enhancement (`DEC-12`):** `confirmed_by` (optional Admin user reference) was evaluated as a proposed enhancement in Phase 2 and is **not implemented** in the final `database/schema.sql` DDL.
 
 ---
 
@@ -260,7 +259,6 @@ Stores single-book replenishment orders sent to publishers, snapshotting `publis
 | `order_items` | `isbn` | `books(isbn)` | `RESTRICT` | `RESTRICT` | Prevents deleting any book referenced by historical customer orders (`DEC-11`). |
 | `publisher_orders` | `isbn` | `books(isbn)` | `RESTRICT` | `RESTRICT` | Prevents deleting any book referenced by historical replenishment orders (`DEC-11`). |
 | `publisher_orders` | `publisher_id` | `publishers(publisher_id)` | `RESTRICT` | `RESTRICT` | Prevents deleting any publisher referenced by historical replenishment orders (`DEC-11`). |
-| `publisher_orders` | `confirmed_by` | `users(user_id)` | `RESTRICT` | `RESTRICT` | *(Proposed enhancement `DEC-12`)* Preserves confirmation audit reference if populated. |
 
 ---
 
@@ -314,7 +312,7 @@ To support multi-criteria search (`FR-SRCH-01`) and all five administrative repo
 ## 7. Contradictions and Unresolved Design Issues
 
 - **Contradictions Found Across Phase 1 & Phase 2 Documents:** **None.** All requirements, agreed decisions (`DEC-01`–`DEC-11`), entities, and relationships are consistent across `docs/requirements.md`, `docs/ERD/erd.md`, and `docs/ERD/design-decisions.md`.
-- **Minor Physical Implementation Choices to Confirm in Phase 4 (Non-Blocking):**
-  1. **Domain implementation style:** Whether to implement small fixed domains (`users.role`, `books.category`, `publisher_orders.status`, `customer_orders.payment_status`) using `VARCHAR` + `CHECK` constraints (as specified above for portability and easy evolution) or native PostgreSQL `ENUM` types.
-  2. **ISBN format validation strictness:** Whether `books.isbn` should enforce a strict normalized 10- or 13-digit pattern (with or without hyphens) or accept any trimmed non-empty string up to 20 characters.
-  3. **Optional `publisher_orders.confirmed_by` (`DEC-12`):** Remains explicitly a **proposed enhancement** (not an official assignment requirement); confirm whether to include it when writing the Phase 4 physical schema.
+- **Phase 4 Physical Implementation Decisions (Finalized in `database/schema.sql`):**
+  1. **Domain implementation style:** Implemented using `VARCHAR` + `CHECK` constraints rather than native PostgreSQL `ENUM` types.
+  2. **ISBN format validation:** Normalized `VARCHAR(13)` enforcing ISBN-10 or ISBN-13 regex (`^([0-9]{9}[0-9X]|(978|979)[0-9]{10})$`).
+  3. **Optional `publisher_orders.confirmed_by` (`DEC-12`):** Proposed enhancement only; **not implemented** in `database/schema.sql`.
