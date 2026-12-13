@@ -11,7 +11,13 @@ import CheckoutPage from './pages/CheckoutPage';
 import OrdersPage from './pages/OrdersPage';
 import OrderDetailsPage from './pages/OrderDetailsPage';
 import ProfilePage from './pages/ProfilePage';
-import PlaceholderPage from './pages/PlaceholderPage';
+import AdminLayout from './components/AdminLayout';
+import AdminDashboardPage from './pages/AdminDashboardPage';
+import AdminBooksPage from './pages/AdminBooksPage';
+import AdminAuthorsPage from './pages/AdminAuthorsPage';
+import AdminPublishersPage from './pages/AdminPublishersPage';
+import AdminPublisherOrdersPage from './pages/AdminPublisherOrdersPage';
+import AdminReportsPage from './pages/AdminReportsPage';
 
 export default function App() {
   return (
@@ -36,15 +42,14 @@ export default function App() {
             </Route>
 
             <Route element={<RequireRole allowedRoles={['Admin']} />}>
-              <Route
-                path="/admin"
-                element={
-                  <PlaceholderPage
-                    title="Admin Dashboard"
-                    description="Manage books, authors, publishers, replenishment orders, and reports."
-                  />
-                }
-              />
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<AdminDashboardPage />} />
+                <Route path="books" element={<AdminBooksPage />} />
+                <Route path="authors" element={<AdminAuthorsPage />} />
+                <Route path="publishers" element={<AdminPublishersPage />} />
+                <Route path="publisher-orders" element={<AdminPublisherOrdersPage />} />
+                <Route path="reports" element={<AdminReportsPage />} />
+              </Route>
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />
