@@ -5,7 +5,9 @@ dotenv.config();
 function requireEnv(name: string): string {
   const value = process.env[name]?.trim();
   if (!value) {
-    throw new Error(`Missing required environment variable: ${name}`);
+    throw new Error(
+      `Missing required environment variable: ${name}. Copy backend/.env.example to backend/.env and configure it.`
+    );
   }
   return value;
 }
@@ -22,11 +24,22 @@ function parsePort(name: string, fallback?: number): number {
   return parsed;
 }
 
+function parseOptionalBoolean(name: string, fallback: boolean): boolean {
+  const raw = process.env[name]?.trim().toLowerCase();
+  if (!raw) return fallback;
+  if (raw === 'true' || raw === '1') return true;
+  if (raw === 'false' || raw === '0') return false;
+  throw new Error(`Invalid boolean value for environment variable: ${name}`);
+}
+
+const nodeEnv = process.env.NODE_ENV?.trim() || 'development';
+
 export const env = {
-  nodeEnv: process.env.NODE_ENV?.trim() || 'development',
+  nodeEnv,
   port: parsePort('PORT', 4000),
   sessionSecret: requireEnv('SESSION_SECRET'),
   sessionCookieName: 'bookstore.sid',
+  cookieSecure: parseOptionalBoolean('COOKIE_SECURE', nodeEnv === 'production'),
   db: {
     host: requireEnv('PGHOST'),
     port: parsePort('PGPORT', 5432),

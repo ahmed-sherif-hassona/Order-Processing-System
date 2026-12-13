@@ -1,0 +1,19 @@
+{
+  "name": "order-processing-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack Online Bookstore and Order Processing System (PostgreSQL, Express, TypeScript, React, Vite)",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v && docker compose up -d --wait",
+    "db:init": "npm --prefix backend run db:init",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "typecheck": "npm --prefix backend run typecheck",
+    "build:backend": "npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build"
+  }
+}

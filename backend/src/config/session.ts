@@ -17,7 +17,7 @@ const store = isProduction
 export const sessionCookieOptions: session.CookieOptions = {
   httpOnly: true,
   sameSite: 'lax',
-  secure: isProduction,
+  secure: env.cookieSecure,
   maxAge: 1000 * 60 * 60 * 24,
 };
 

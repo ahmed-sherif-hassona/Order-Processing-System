@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: order_processing_system
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install backend dependencies
+        run: npm --prefix backend ci
+
+      - name: Backend TypeScript typecheck
+        run: npm --prefix backend run typecheck
+
+      - name: Backend build
+        run: npm --prefix backend run build
+
+      - name: Initialize fresh PostgreSQL database
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGDATABASE: order_processing_system
+          PGUSER: postgres
+          PGPASSWORD: ci_test_password
+        run: |
+          npm --prefix backend run db:init
+          npm --prefix backend run db:init
+
+      - name: Run PostgreSQL verification suite
+        env:
+          PGPASSWORD: ci_test_password
+        run: |
+          sudo apt-get update && sudo apt-get install -y postgresql-client
+          psql -h localhost -p 5432 -U postgres -d order_processing_system -v ON_ERROR_STOP=1 -f tests/db_verification.sql
+
+      - name: Install frontend dependencies
+        run: npm --prefix frontend ci
+
+      - name: Frontend production build
+        run: npm --prefix frontend run build

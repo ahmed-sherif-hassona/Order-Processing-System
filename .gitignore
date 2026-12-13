@@ -2,15 +2,24 @@
 .env
 .env.*
 !.env.example
+!backend/.env.example
+!frontend/.env.example
 
 # Dependencies
 node_modules/
 
-# Build outputs
+# Build outputs & TypeScript cache
 dist/
 build/
+*.tsbuildinfo
 
-# Logs & OS files
+# Test coverage, logs & temp files
+coverage/
+tmp/
 *.log
 .DS_Store
 Thumbs.db
+
+# Local IDE settings
+.vscode/
+.idea/

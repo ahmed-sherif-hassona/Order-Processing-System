@@ -1,165 +1,116 @@
 # Online Bookstore / Order Processing System
 
-A full-stack Database Systems web application for managing an online bookstore, inventory replenishment, customer shopping carts, atomic order checkout, and administrative sales/inventory reporting.
+A full-stack Online Bookstore and Order Processing System built with **PostgreSQL 16**, **Node.js + Express + TypeScript**, **React + Vite**, and **Nginx**, fully orchestrated with **Docker Compose**.
+
+Anyone can clone this repository and run the entire application with **one command** — no local Node.js, npm, or PostgreSQL installation required.
 
 ---
 
-## Architecture Overview
+## Quick Start (One Command)
 
-```text
-React + Vite Frontend (port 5173)
-        │  /api proxy (credentials: 'include')
-        ▼
-Node.js + Express + TypeScript Backend (port 4000)
-        │  pg connection pool + session cookies (bcrypt)
-        ▼
-PostgreSQL 16 Database (port 5432, Docker: bookstore-pg)
-  ├── 11 normalized tables & 10 secondary indexes
-  ├── Triggers: automatic publisher replenishment & order confirmation
-  └── Functions: atomic checkout_cart + search, cart, history, and 5 reports
-```
+### Prerequisites
+- **Git**
+- **Docker Desktop** (includes Docker Compose)
 
-### Project Structure
-- `docs/` — Phase 1–3 analysis and design documents (`requirements.md`, `ERD/erd.md`, `ERD/design-decisions.md`, `Database/relational-schema.md`).
-- `database/` — PostgreSQL DDL, triggers, procedures, queries, and academic seed data.
-- `tests/` — Automated PostgreSQL verification suite (`db_verification.sql`).
-- `backend/` — Express + TypeScript REST API (`src/config`, `src/db`, `src/middleware`, `src/controllers`, `src/routes`, `src/utils`).
-- `frontend/` — React + Vite SPA (`src/api`, `src/context`, `src/components`, `src/pages`).
-
----
-
-## Technologies Used
-
-- **Database:** PostgreSQL 16 (via Docker), PL/pgSQL triggers & functions
-- **Backend:** Node.js, Express 4, TypeScript, `pg`, `express-session`, `connect-pg-simple`, `bcrypt`, `dotenv`
-- **Frontend:** React 19, Vite 6, React Router 7, CSS
+### Run the Entire Application
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/ahmed-sherif-hassona/Order-Processing-System.git
+   cd Order-Processing-System
+   ```
+2. *(Optional)* Copy `.env.example` to `.env` if you want to customize the host port, database password, or session secret. Safe local defaults are built in if you skip this step.
+3. Build and start all services (PostgreSQL, automatic database initialization, Backend API, and Frontend):
+   ```bash
+   docker compose up --build -d
+   ```
+4. Open the application in your browser:
+   - **Online Bookstore:** `http://localhost:8080`
+   - **Backend Health Check:** `http://localhost:8080/api/health`
+   - **Admin Dashboard:** `http://localhost:8080/admin`
 
 ---
 
-## Prerequisites
+## Demo Account Credentials
 
-- **Node.js** (v18+ recommended) and **npm**
-- **Docker Desktop** (for running PostgreSQL 16)
-
----
-
-## 1. PostgreSQL Docker Setup & Database Initialization
-
-Start a local PostgreSQL 16 container (replace `<your_password>` with a local development password):
-
-```powershell
-docker run -d --name bookstore-pg `
-  -e POSTGRES_USER=postgres `
-  -e POSTGRES_PASSWORD=<your_password> `
-  -e POSTGRES_DB=order_processing_system `
-  -p 5432:5432 `
-  postgres:16
-```
-
-Wait until PostgreSQL is accepting connections:
-
-```powershell
-docker exec bookstore-pg pg_isready -U postgres -d order_processing_system
-```
-
-Execute the SQL scripts in **this exact order** on a fresh database:
-
-```powershell
-Get-Content database\schema\schema.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
-Get-Content database\triggers\triggers.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
-Get-Content database\triggers\publisher_order_confirmation.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
-Get-Content database\procedures\procedures.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
-Get-Content database\queries\queries.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
-Get-Content database\sample_data\sample_data.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
-```
-
-*(Optional)* Run the automated PostgreSQL verification suite (executes inside a transaction and rolls back temporary mutations so seed data stays intact):
-
-```powershell
-Get-Content tests\db_verification.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
-```
-
----
-
-## 2. Backend Configuration (`.env`)
-
-Copy `backend/.env.example` to `backend/.env` and set your local values (never commit `backend/.env`):
-
-```env
-PORT=4000
-NODE_ENV=development
-SESSION_SECRET=change_this_to_a_long_random_secret
-
-PGHOST=localhost
-PGPORT=5432
-PGDATABASE=order_processing_system
-PGUSER=postgres
-PGPASSWORD=your_password_here
-```
-
----
-
-## 3. Running Backend and Frontend
-
-### Install Dependencies
-```powershell
-npm --prefix backend install
-npm --prefix frontend install
-```
-
-### Start Development Servers
-In terminal 1 (Backend):
-```powershell
-npm --prefix backend run dev
-```
-
-In terminal 2 (Frontend):
-```powershell
-npm --prefix frontend run dev
-```
-
-### Build & Type-Check Commands
-```powershell
-npm --prefix backend run typecheck
-npm --prefix backend run build
-npm --prefix frontend run build
-```
-
-### Application URLs & Ports
-- **Frontend (Vite):** `http://localhost:5173` (proxies `/api` → `http://localhost:4000`)
-- **Backend API (Express):** `http://localhost:4000` (Health check: `GET http://localhost:4000/api/health`)
-- **PostgreSQL:** `localhost:5432` (Database: `order_processing_system`)
-
----
-
-## 4. Demo Accounts (Local Academic Evaluation Only)
-
-> **Notice:** These credentials are seeded in `database/sample_data/sample_data.sql` (stored strictly as bcrypt hashes) for **local academic evaluation only**. Do not use them in production.
+For **local academic evaluation only** (stored as `bcrypt` hashes in `database/sample_data/sample_data.sql`):
 
 | Role | Username | Password |
 | :--- | :--- | :--- |
 | **Admin** | `admin` | `Admin123!` |
 | **Customer** | `alice` | `Customer123!` |
 
-*(Other seeded customers `bob`, `carol`, `dave`, `eve`, and `frank` also use `Customer123!` for local testing.)*
+You can also register a brand-new Customer account at `http://localhost:8080/register`.
 
 ---
 
-## 5. Main Features
+## Common Docker Commands
 
-### Guests & Customers
-- **Catalog & Search (`/` & `/books/:isbn`):** Browse and search books by ISBN, title, category (`Science`, `Art`, `Religion`, `History`, `Geography`), author, and publisher with pagination.
-- **Account Management (`/register`, `/login`, `/profile`):** Public Customer registration, session-cookie login, profile updates, password changes, and automatic cart clearing on explicit logout.
-- **Shopping Cart & Atomic Checkout (`/cart`, `/checkout`):** Add/update/remove/clear cart items with live pricing; checkout with in-memory mock card validation (Luhn + non-expired `MM/YY`; full card numbers and CVV are never stored) executing atomically via PostgreSQL `checkout_cart`.
-- **Order History (`/orders`, `/orders/:orderId`):** View completed orders and line items with preserved historical unit prices.
+| Task | Command |
+| :--- | :--- |
+| **Start / rebuild full stack** | `docker compose up --build -d` |
+| **Stop stack (preserves database volume)** | `docker compose down` |
+| **Check service health & status** | `docker compose ps` |
+| **Follow logs for all services** | `docker compose logs -f` |
+| **Follow backend or db-init logs** | `docker compose logs -f backend db-init` |
+| **Reset fresh development database** | `docker compose down -v && docker compose up --build -d` |
 
-### Administrators (`/admin`)
-- **Dashboard Overview (`/admin`):** Total books, total inventory copies, low-stock count, pending replenishment orders, and recent publisher orders.
-- **Books, Authors & Publishers (`/admin/books`, `/admin/authors`, `/admin/publishers`):** Full catalog CRUD with multi-author assignment (`>= 1` author per book) and multi-phone publisher management (`>= 1` phone per publisher).
-- **Publisher Replenishment Orders (`/admin/publisher-orders`):** Automatic `Pending` orders (fixed quantity of 10 copies) created by database trigger when `OLD.stock_quantity > minimum_stock` and `NEW.stock_quantity < minimum_stock`; Admin confirmation increments stock once via database trigger.
-- **Administrative Reports (`/admin/reports`):**
-  1. Total books sold and total sales amount within a date range.
-  2. Top 5 customers by purchase amount in the rolling last 3 months.
-  3. Top 3 selling books in a selected category (all-time, copies sold DESC, ISBN ASC).
-  4. Total publisher orders for a specific ISBN (`Pending` + `Confirmed`).
-  5. All pending publisher orders (Order ID, ISBN, quantity, order date).
+> **Automatic Database Initialization:** On first startup, the one-time `db-init` service waits for PostgreSQL to become healthy and runs `backend/src/scripts/initDb.ts` in pure UTF-8 (creating the schema, triggers, procedures, queries, 35 books with local covers and descriptions, demo accounts, and sample offers). On subsequent restarts, `db-init` runs idempotently without duplicating or wiping existing data.
+
+---
+
+## Architecture Overview
+
+```text
+Browser (http://localhost:8080)
+        │
+        ▼
+frontend (Nginx 1.27 Alpine, port 8080 -> 80)
+  ├── Serves React + Vite production bundle & /images/books/* covers
+  └── Reverse proxies /api/* -> http://backend:4000/api/*
+        │
+        ▼
+backend (Node.js 20 + Express + TypeScript, internal port 4000)
+  └── PostgreSQL session store (connect-pg-simple) + pg connection pool
+        │
+        ▼
+postgres (PostgreSQL 16 Bookworm, internal port 5432, volume: ops_pgdata)
+  ├── Initialized automatically by one-time db-init service
+  ├── 12 tables, triggers (auto-replenishment & order confirmation)
+  └── Functions (atomic checkout_cart, search, cart, history, 5 reports)
+```
+
+---
+
+## Main Features
+
+- **Public Storefront:** General online bookstore homepage with **Best Sellers** (from real completed orders), **Today's Deals**, **Limited-Time Offers** (with live countdowns), **New Arrivals**, **Featured Books**, **Browse Categories**, full multi-criteria search & pagination, 2:3 local book covers, full book descriptions (**About This Book** / **عن الكتاب**), and bilingual English (LTR) + Arabic (RTL) support.
+- **Customer Experience:** Registration, session-cookie login, **Customer Dashboard** (`/profile`) with real order statistics, **My Purchased Books**, **Recent Orders**, account/shipping/password management, shopping cart (cleared on logout), atomic checkout with mock Luhn + `MM/YY` validation, and Order History (`/orders`).
+- **Admin Dashboard:** Overview metrics, Books / Authors / Publishers CRUD (including descriptions & covers), **Offers & Featured Books** management (`/admin/offers`), **Publisher Orders** confirmation (with automatic 10-copy replenishment trigger), and all **5 official administrative reports**.
+
+---
+
+## Database Verification Suite
+
+Run the automated PostgreSQL constraint, trigger, checkout, and report tests against the running Compose database (executes inside a transaction and rolls back temporary mutations):
+
+```bash
+docker compose exec -T postgres psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1 < tests/db_verification.sql
+```
+
+---
+
+## Optional: Local Development Without Full Docker
+
+If you prefer running Node.js locally (requires Node.js 18+):
+1. Copy `backend/.env.example` to `backend/.env` and point `PGHOST`/`PGPORT` to your PostgreSQL instance.
+2. Run `npm run install:all`, `npm run db:init`, then `npm run dev:backend` and `npm run dev:frontend` (`http://localhost:5173`).
+3. Build & typecheck: `npm run typecheck` and `npm run build`.
+
+---
+
+## Troubleshooting
+
+- **Port `8080` is already in use:** Create `.env` from `.env.example` and set `APP_PORT=8081`, then re-run `docker compose up --build -d`.
+- **Services still starting:** Run `docker compose ps` and wait until `postgres`, `backend`, and `frontend` report `healthy` (and `db-init` reports `Exited (0)`).
+- **Session cookies over HTTPS deployment:** Set `COOKIE_SECURE=true` and a strong random `SESSION_SECRET` in `.env` when deploying behind HTTPS.
+- **Inspecting initialization issues:** Run `docker compose logs db-init` to view the exact SQL initialization steps.
