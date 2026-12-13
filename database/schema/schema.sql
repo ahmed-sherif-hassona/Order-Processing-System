@@ -92,6 +92,7 @@ CREATE TABLE books (
     stock_quantity   INTEGER        NOT NULL DEFAULT 0,
     minimum_stock    INTEGER        NOT NULL DEFAULT 0,
     cover_image_url  TEXT,
+    description      TEXT,
     is_featured      BOOLEAN        NOT NULL DEFAULT FALSE,
     created_at       TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -119,7 +120,9 @@ CREATE TABLE books (
     CONSTRAINT chk_books_minimum_stock_non_negative
         CHECK (minimum_stock >= 0),
     CONSTRAINT chk_books_cover_image_url_not_blank
-        CHECK (cover_image_url IS NULL OR length(btrim(cover_image_url)) > 0)
+        CHECK (cover_image_url IS NULL OR length(btrim(cover_image_url)) > 0),
+    CONSTRAINT chk_books_description_not_blank
+        CHECK (description IS NULL OR length(btrim(description)) > 0)
 );
 
 CREATE TABLE book_authors (

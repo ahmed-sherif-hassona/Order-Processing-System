@@ -21,6 +21,7 @@ RETURNS TABLE (
     stock_quantity   INTEGER,
     minimum_stock    INTEGER,
     cover_image_url  TEXT,
+    description      TEXT,
     publisher_name   VARCHAR(200),
     authors          TEXT
 )
@@ -36,6 +37,7 @@ AS $$
         b.stock_quantity,
         b.minimum_stock,
         b.cover_image_url,
+        b.description,
         p.name AS publisher_name,
         STRING_AGG(a.name, ', ' ORDER BY a.name) AS authors
     FROM books b
@@ -58,7 +60,7 @@ AS $$
       )
     GROUP BY
         b.isbn, b.title, b.category, b.publication_year,
-        b.selling_price, b.stock_quantity, b.minimum_stock, b.cover_image_url, p.name
+        b.selling_price, b.stock_quantity, b.minimum_stock, b.cover_image_url, b.description, p.name
     ORDER BY b.title ASC, b.isbn ASC;
 $$;
 

@@ -65,6 +65,19 @@ function parseOptionalCoverUrl(raw: unknown): string | null {
   return trimmed;
 }
 
+function parseOptionalDescription(raw: unknown): string | null {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw !== 'string') {
+    throw new AppError('description must be a string or null', 400);
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.length > 2000) {
+    throw new AppError('Description must be at most 2000 characters', 400);
+  }
+  return trimmed;
+}
+
 async function fetchBookDetails(client: PoolClient | typeof pool, isbn: string) {
   const bookResult = await client.query(
     `SELECT
@@ -76,6 +89,7 @@ async function fetchBookDetails(client: PoolClient | typeof pool, isbn: string) 
        b.stock_quantity,
        b.minimum_stock,
        b.cover_image_url,
+       b.description,
        p.publisher_id,
        p.name AS publisher_name,
        p.address AS publisher_address
@@ -117,6 +131,7 @@ async function fetchBookDetails(client: PoolClient | typeof pool, isbn: string) 
     stockQuantity: row.stock_quantity,
     minimumStock: row.minimum_stock,
     coverImageUrl: row.cover_image_url ?? null,
+    description: row.description ?? null,
     publisher: {
       publisherId: row.publisher_id,
       name: row.publisher_name,
@@ -192,6 +207,7 @@ export async function listBooks(
       stockQuantity: row.stock_quantity,
       minimumStock: row.minimum_stock,
       coverImageUrl: row.cover_image_url ?? null,
+      description: row.description ?? null,
       publisherName: row.publisher_name,
       authors: row.authors ? row.authors.split(', ') : [],
     }));
@@ -263,6 +279,7 @@ export async function createBook(
     const coverImageUrl = parseOptionalCoverUrl(
       req.body?.coverImageUrl ?? req.body?.cover_image_url
     );
+    const description = parseOptionalDescription(req.body?.description);
 
     if (!ISBN_REGEX.test(isbn)) {
       throw new AppError('ISBN must be a valid normalized ISBN-10 or ISBN-13', 400);
@@ -279,9 +296,9 @@ export async function createBook(
     await client.query(
       `INSERT INTO books (
          isbn, title, publisher_id, publication_year, selling_price,
-         category, stock_quantity, minimum_stock, cover_image_url
+         category, stock_quantity, minimum_stock, cover_image_url, description
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
       [
         isbn,
         title,
@@ -292,6 +309,7 @@ export async function createBook(
         stockQuantity,
         minimumStock,
         coverImageUrl,
+        description,
       ]
     );
 
@@ -337,6 +355,7 @@ export async function updateBook(
     const hasAuthors = req.body?.authorIds !== undefined || req.body?.author_ids !== undefined;
     const hasCover =
       req.body?.coverImageUrl !== undefined || req.body?.cover_image_url !== undefined;
+    const hasDescription = req.body?.description !== undefined;
 
     if (
       !hasTitle &&
@@ -347,7 +366,8 @@ export async function updateBook(
       !hasStock &&
       !hasMinStock &&
       !hasAuthors &&
-      !hasCover
+      !hasCover &&
+      !hasDescription
     ) {
       throw new AppError('At least one field must be provided for update', 400);
     }
@@ -421,6 +441,12 @@ export async function updateBook(
       );
       values.push(coverImageUrl);
       updates.push(`cover_image_url = $${values.length}`);
+    }
+
+    if (hasDescription) {
+      const description = parseOptionalDescription(req.body.description);
+      values.push(description);
+      updates.push(`description = $${values.length}`);
     }
 
     const authorIds = hasAuthors ? parseAuthorIds(req.body.authorIds ?? req.body.author_ids) : null;

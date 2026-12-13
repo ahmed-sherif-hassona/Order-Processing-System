@@ -9,6 +9,7 @@ interface HomepageBookRow {
   category: string;
   stock_quantity: number;
   cover_image_url: string | null;
+  description: string | null;
   publisher_name: string;
   authors: string[];
   is_featured: boolean;
@@ -51,6 +52,7 @@ function mapHomepageBook(row: HomepageBookRow) {
     category: row.category,
     stockQuantity: row.stock_quantity,
     coverImageUrl: row.cover_image_url ?? null,
+    description: row.description ?? null,
     publisherName: row.publisher_name,
     authors: Array.isArray(row.authors) ? row.authors : [],
     isFeatured: Boolean(row.is_featured),
@@ -120,6 +122,7 @@ export async function getHomepageData(
           b.category,
           b.stock_quantity,
           b.cover_image_url,
+          b.description,
           b.is_featured,
           b.created_at,
           p.name AS publisher_name,
@@ -156,6 +159,7 @@ export async function getHomepageData(
           b.category,
           b.stock_quantity,
           b.cover_image_url,
+          b.description,
           b.is_featured,
           b.created_at,
           p.name AS publisher_name,
@@ -193,6 +197,7 @@ export async function getHomepageData(
           b.category,
           b.stock_quantity,
           b.cover_image_url,
+          b.description,
           b.is_featured,
           b.created_at,
           p.name AS publisher_name,
@@ -226,6 +231,7 @@ export async function getHomepageData(
           b.category,
           b.stock_quantity,
           b.cover_image_url,
+          b.description,
           b.is_featured,
           b.created_at,
           p.name AS publisher_name,
@@ -259,6 +265,7 @@ export async function getHomepageData(
           b.category,
           b.stock_quantity,
           b.cover_image_url,
+          b.description,
           b.is_featured,
           b.created_at,
           p.name AS publisher_name,

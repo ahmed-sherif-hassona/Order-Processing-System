@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import { getTextDir } from '../utils/bidi';
+import { getTextDir, isArabicText } from '../utils/bidi';
 import BookCover from '../components/BookCover';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
@@ -139,6 +139,19 @@ export default function BookDetailsPage() {
           </p>
 
           <p className="details-price ltr-value">${book.sellingPrice.toFixed(2)}</p>
+
+          {book.description && (
+            <section
+              className="book-synopsis"
+              dir={getTextDir(book.description)}
+              aria-label={isArabicText(book.description) ? 'عن الكتاب' : 'About This Book'}
+            >
+              <h2 className="book-synopsis-heading">
+                {isArabicText(book.description) ? 'عن الكتاب' : 'About This Book'}
+              </h2>
+              <p className="book-synopsis-text">{book.description}</p>
+            </section>
+          )}
 
           <dl className="details-list">
             <div>

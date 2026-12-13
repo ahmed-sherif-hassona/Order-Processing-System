@@ -17,6 +17,7 @@ const EMPTY_FORM = {
   stockQuantity: '0',
   minimumStock: '0',
   coverImageUrl: '',
+  description: '',
   authorIds: [],
 };
 
@@ -134,6 +135,7 @@ export default function AdminBooksPage() {
         stockQuantity: String(b.stockQuantity),
         minimumStock: String(b.minimumStock),
         coverImageUrl: b.coverImageUrl || '',
+        description: b.description || '',
         authorIds: b.authors.map((a) => a.authorId),
       });
     } catch (err) {
@@ -175,6 +177,7 @@ export default function AdminBooksPage() {
       stockQuantity: Number(form.stockQuantity),
       minimumStock: Number(form.minimumStock),
       coverImageUrl: form.coverImageUrl.trim() || null,
+      description: form.description.trim() || null,
       authorIds: form.authorIds,
     };
 
@@ -342,14 +345,29 @@ export default function AdminBooksPage() {
               <label htmlFor="book-cover-url">Cover Image URL (optional)</label>
               <input
                 id="book-cover-url"
-                type="url"
+                type="text"
                 dir="ltr"
-                placeholder="https://..."
+                placeholder="/images/books/... or https://..."
                 value={form.coverImageUrl}
                 onChange={(e) => setForm((p) => ({ ...p, coverImageUrl: e.target.value }))}
                 disabled={saving}
               />
             </div>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="book-description">Description / Synopsis (optional)</label>
+            <textarea
+              id="book-description"
+              className="book-textarea"
+              rows={4}
+              maxLength={2000}
+              dir="auto"
+              placeholder="Write a concise 2–4 sentence description in the book's language..."
+              value={form.description}
+              onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
+              disabled={saving}
+            />
           </div>
 
           <div className="form-group">
