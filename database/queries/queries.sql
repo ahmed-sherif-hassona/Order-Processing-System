@@ -3,6 +3,8 @@
 BEGIN;
 
 -- Multi-criteria book search (ISBN, title, category, author, publisher)
+DROP FUNCTION IF EXISTS search_books(VARCHAR, VARCHAR, VARCHAR, VARCHAR, VARCHAR);
+
 CREATE OR REPLACE FUNCTION search_books(
     p_isbn      VARCHAR DEFAULT NULL,
     p_title     VARCHAR DEFAULT NULL,
@@ -18,6 +20,7 @@ RETURNS TABLE (
     selling_price    NUMERIC(10, 2),
     stock_quantity   INTEGER,
     minimum_stock    INTEGER,
+    cover_image_url  TEXT,
     publisher_name   VARCHAR(200),
     authors          TEXT
 )
@@ -32,6 +35,7 @@ AS $$
         b.selling_price,
         b.stock_quantity,
         b.minimum_stock,
+        b.cover_image_url,
         p.name AS publisher_name,
         STRING_AGG(a.name, ', ' ORDER BY a.name) AS authors
     FROM books b
@@ -54,7 +58,7 @@ AS $$
       )
     GROUP BY
         b.isbn, b.title, b.category, b.publication_year,
-        b.selling_price, b.stock_quantity, b.minimum_stock, p.name
+        b.selling_price, b.stock_quantity, b.minimum_stock, b.cover_image_url, p.name
     ORDER BY b.title ASC, b.isbn ASC;
 $$;
 

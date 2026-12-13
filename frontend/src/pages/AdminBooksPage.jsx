@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client';
+import { getTextDir } from '../utils/bidi';
+import BookCover from '../components/BookCover';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
 
@@ -14,6 +16,7 @@ const EMPTY_FORM = {
   category: 'Science',
   stockQuantity: '0',
   minimumStock: '0',
+  coverImageUrl: '',
   authorIds: [],
 };
 
@@ -130,6 +133,7 @@ export default function AdminBooksPage() {
         category: b.category,
         stockQuantity: String(b.stockQuantity),
         minimumStock: String(b.minimumStock),
+        coverImageUrl: b.coverImageUrl || '',
         authorIds: b.authors.map((a) => a.authorId),
       });
     } catch (err) {
@@ -170,6 +174,7 @@ export default function AdminBooksPage() {
       category: form.category,
       stockQuantity: Number(form.stockQuantity),
       minimumStock: Number(form.minimumStock),
+      coverImageUrl: form.coverImageUrl.trim() || null,
       authorIds: form.authorIds,
     };
 
@@ -332,6 +337,19 @@ export default function AdminBooksPage() {
                 required
               />
             </div>
+
+            <div className="form-group">
+              <label htmlFor="book-cover-url">Cover Image URL (optional)</label>
+              <input
+                id="book-cover-url"
+                type="url"
+                dir="ltr"
+                placeholder="https://..."
+                value={form.coverImageUrl}
+                onChange={(e) => setForm((p) => ({ ...p, coverImageUrl: e.target.value }))}
+                disabled={saving}
+              />
+            </div>
           </div>
 
           <div className="form-group">
@@ -434,6 +452,7 @@ export default function AdminBooksPage() {
             <table className="data-table">
               <thead>
                 <tr>
+                  <th>Cover</th>
                   <th>ISBN</th>
                   <th>Title</th>
                   <th>Category</th>
@@ -448,16 +467,23 @@ export default function AdminBooksPage() {
                 {books.map((book) => (
                   <tr key={book.isbn}>
                     <td>
+                      <BookCover
+                        src={book.coverImageUrl}
+                        title={book.title}
+                        size="thumb"
+                      />
+                    </td>
+                    <td className="ltr-value">
                       <code>{book.isbn}</code>
                     </td>
-                    <td>{book.title}</td>
+                    <td dir={getTextDir(book.title)}>{book.title}</td>
                     <td>
                       <span className="badge">{book.category}</span>
                     </td>
-                    <td>{book.authors.join(', ')}</td>
-                    <td>{book.publisherName}</td>
-                    <td>${book.sellingPrice.toFixed(2)}</td>
-                    <td>
+                    <td dir={getTextDir(book.authors[0] || '')}>{book.authors.join(', ')}</td>
+                    <td dir={getTextDir(book.publisherName)}>{book.publisherName}</td>
+                    <td className="ltr-value">${book.sellingPrice.toFixed(2)}</td>
+                    <td className="ltr-value">
                       {book.stockQuantity} / {book.minimumStock}
                     </td>
                     <td>

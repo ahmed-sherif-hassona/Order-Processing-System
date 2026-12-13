@@ -91,6 +91,7 @@ CREATE TABLE books (
     category         VARCHAR(20)    NOT NULL,
     stock_quantity   INTEGER        NOT NULL DEFAULT 0,
     minimum_stock    INTEGER        NOT NULL DEFAULT 0,
+    cover_image_url  TEXT,
 
     CONSTRAINT pk_books PRIMARY KEY (isbn),
     CONSTRAINT fk_books_publisher
@@ -114,7 +115,9 @@ CREATE TABLE books (
     CONSTRAINT chk_books_stock_non_negative
         CHECK (stock_quantity >= 0),
     CONSTRAINT chk_books_minimum_stock_non_negative
-        CHECK (minimum_stock >= 0)
+        CHECK (minimum_stock >= 0),
+    CONSTRAINT chk_books_cover_image_url_not_blank
+        CHECK (cover_image_url IS NULL OR length(btrim(cover_image_url)) > 0)
 );
 
 CREATE TABLE book_authors (

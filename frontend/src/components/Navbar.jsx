@@ -18,12 +18,20 @@ export default function Navbar() {
     <header className="navbar">
       <div className="navbar-inner">
         <Link to="/" className="brand">
-          Bookstore
+          <span className="brand-mark" aria-hidden="true">
+            &#9670;
+          </span>
+          <span className="brand-text">
+            <span className="brand-en">Dar Al-Kitab</span>
+            <span className="brand-ar" dir="rtl">
+              دار الكتاب
+            </span>
+          </span>
         </Link>
 
         <nav className="nav-links" aria-label="Main navigation">
           <NavLink to="/" end>
-            Books
+            Catalog
           </NavLink>
 
           {!loading && isCustomer && (
@@ -34,21 +42,24 @@ export default function Navbar() {
             </>
           )}
 
-          {!loading && isAdmin && <NavLink to="/admin">Admin</NavLink>}
+          {!loading && isAdmin && <NavLink to="/admin">Admin Dashboard</NavLink>}
 
           {!loading && !user && (
             <>
-              <NavLink to="/login">Login</NavLink>
-              <NavLink to="/register">Register</NavLink>
+              <NavLink to="/login">Sign In</NavLink>
+              <NavLink to="/register" className="nav-cta">
+                Create Account
+              </NavLink>
             </>
           )}
 
           {!loading && user && (
             <div className="nav-user">
-              <span className="nav-username">
-                {user.username} ({user.role})
+              <span className="nav-username" dir="ltr">
+                {user.username}
+                <span className="role-pill">{user.role}</span>
               </span>
-              <button type="button" className="btn-outline" onClick={handleLogout}>
+              <button type="button" className="btn-nav-logout" onClick={handleLogout}>
                 Logout
               </button>
             </div>

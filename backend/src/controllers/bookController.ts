@@ -50,6 +50,19 @@ function parseAuthorIds(raw: unknown): number[] {
   return Array.from(uniqueIds);
 }
 
+function parseOptionalCoverUrl(raw: unknown): string | null {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw !== 'string') {
+    throw new AppError('coverImageUrl must be a string or null', 400);
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (!/^https?:\/\/.+/.test(trimmed) && !trimmed.startsWith('/')) {
+    throw new AppError('coverImageUrl must be a valid http(s) URL or relative path', 400);
+  }
+  return trimmed;
+}
+
 async function fetchBookDetails(client: PoolClient | typeof pool, isbn: string) {
   const bookResult = await client.query(
     `SELECT
@@ -60,6 +73,7 @@ async function fetchBookDetails(client: PoolClient | typeof pool, isbn: string) 
        b.category,
        b.stock_quantity,
        b.minimum_stock,
+       b.cover_image_url,
        p.publisher_id,
        p.name AS publisher_name,
        p.address AS publisher_address
@@ -100,6 +114,7 @@ async function fetchBookDetails(client: PoolClient | typeof pool, isbn: string) 
     category: row.category,
     stockQuantity: row.stock_quantity,
     minimumStock: row.minimum_stock,
+    coverImageUrl: row.cover_image_url ?? null,
     publisher: {
       publisherId: row.publisher_id,
       name: row.publisher_name,
@@ -174,6 +189,7 @@ export async function listBooks(
       sellingPrice: Number(row.selling_price),
       stockQuantity: row.stock_quantity,
       minimumStock: row.minimum_stock,
+      coverImageUrl: row.cover_image_url ?? null,
       publisherName: row.publisher_name,
       authors: row.authors ? row.authors.split(', ') : [],
     }));
@@ -242,6 +258,9 @@ export async function createBook(
         ? parseNonNegativeInt(req.body?.minimumStock ?? req.body?.minimum_stock, 'minimumStock')
         : 0;
     const authorIds = parseAuthorIds(req.body?.authorIds ?? req.body?.author_ids);
+    const coverImageUrl = parseOptionalCoverUrl(
+      req.body?.coverImageUrl ?? req.body?.cover_image_url
+    );
 
     if (!ISBN_REGEX.test(isbn)) {
       throw new AppError('ISBN must be a valid normalized ISBN-10 or ISBN-13', 400);
@@ -258,10 +277,20 @@ export async function createBook(
     await client.query(
       `INSERT INTO books (
          isbn, title, publisher_id, publication_year, selling_price,
-         category, stock_quantity, minimum_stock
+         category, stock_quantity, minimum_stock, cover_image_url
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-      [isbn, title, publisherId, publicationYear, sellingPrice, category, stockQuantity, minimumStock]
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [
+        isbn,
+        title,
+        publisherId,
+        publicationYear,
+        sellingPrice,
+        category,
+        stockQuantity,
+        minimumStock,
+        coverImageUrl,
+      ]
     );
 
     for (const authorId of authorIds) {
@@ -304,6 +333,8 @@ export async function updateBook(
     const hasStock = req.body?.stockQuantity !== undefined || req.body?.stock_quantity !== undefined;
     const hasMinStock = req.body?.minimumStock !== undefined || req.body?.minimum_stock !== undefined;
     const hasAuthors = req.body?.authorIds !== undefined || req.body?.author_ids !== undefined;
+    const hasCover =
+      req.body?.coverImageUrl !== undefined || req.body?.cover_image_url !== undefined;
 
     if (
       !hasTitle &&
@@ -313,7 +344,8 @@ export async function updateBook(
       !hasCategory &&
       !hasStock &&
       !hasMinStock &&
-      !hasAuthors
+      !hasAuthors &&
+      !hasCover
     ) {
       throw new AppError('At least one field must be provided for update', 400);
     }
@@ -379,6 +411,14 @@ export async function updateBook(
       );
       values.push(minimumStock);
       updates.push(`minimum_stock = $${values.length}`);
+    }
+
+    if (hasCover) {
+      const coverImageUrl = parseOptionalCoverUrl(
+        req.body.coverImageUrl ?? req.body.cover_image_url
+      );
+      values.push(coverImageUrl);
+      updates.push(`cover_image_url = $${values.length}`);
     }
 
     const authorIds = hasAuthors ? parseAuthorIds(req.body.authorIds ?? req.body.author_ids) : null;
