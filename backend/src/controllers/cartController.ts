@@ -20,14 +20,16 @@ function parseQuantity(value: unknown): number {
 
 async function fetchCartResponse(client: PoolClient | typeof pool, userId: number) {
   const result = await client.query(
-    `SELECT isbn, title, quantity, unit_price, line_total, cart_total
-     FROM get_cart_items($1)`,
+    `SELECT c.isbn, c.title, c.quantity, c.unit_price, c.line_total, c.cart_total, b.cover_image_url
+     FROM get_cart_items($1) c
+     JOIN books b ON b.isbn = c.isbn`,
     [userId]
   );
 
   const items = result.rows.map((row) => ({
     isbn: row.isbn,
     title: row.title,
+    coverImageUrl: row.cover_image_url ?? null,
     unitPrice: Number(row.unit_price),
     quantity: row.quantity,
     lineTotal: Number(row.line_total),

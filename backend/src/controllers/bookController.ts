@@ -57,8 +57,10 @@ function parseOptionalCoverUrl(raw: unknown): string | null {
   }
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  if (!/^https?:\/\/.+/.test(trimmed) && !trimmed.startsWith('/')) {
-    throw new AppError('coverImageUrl must be a valid http(s) URL or relative path', 400);
+  const isHttp = /^https?:\/\/.+/.test(trimmed);
+  const isSafeLocal = trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.includes('..');
+  if (!isHttp && !isSafeLocal) {
+    throw new AppError('coverImageUrl must be a valid http(s) URL or safe relative path', 400);
   }
   return trimmed;
 }

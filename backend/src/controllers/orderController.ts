@@ -6,6 +6,7 @@ import { validateMockCard } from '../utils/cardValidation';
 interface OrderItemSummary {
   isbn: string;
   title: string;
+  coverImageUrl: string | null;
   quantity: number;
   unitPrice: number;
   lineTotal: number;
@@ -42,6 +43,7 @@ export async function checkout(
       `SELECT
          oi.isbn,
          b.title,
+         b.cover_image_url,
          oi.quantity,
          oi.unit_price,
          (oi.quantity * oi.unit_price)::NUMERIC(12, 2) AS line_total
@@ -60,6 +62,7 @@ export async function checkout(
       items: itemsRes.rows.map((row) => ({
         isbn: row.isbn,
         title: row.title,
+        coverImageUrl: row.cover_image_url ?? null,
         quantity: row.quantity,
         unitPrice: Number(row.unit_price),
         lineTotal: Number(row.line_total),
@@ -95,16 +98,18 @@ export async function listOrders(
 
     const result = await pool.query(
       `SELECT
-         order_id,
-         order_date,
-         total_price,
-         payment_status,
-         isbn,
-         title,
-         quantity,
-         unit_price,
-         line_total
-       FROM get_customer_order_history($1)`,
+         h.order_id,
+         h.order_date,
+         h.total_price,
+         h.payment_status,
+         h.isbn,
+         h.title,
+         b.cover_image_url,
+         h.quantity,
+         h.unit_price,
+         h.line_total
+       FROM get_customer_order_history($1) h
+       JOIN books b ON b.isbn = h.isbn`,
       [userId]
     );
 
@@ -125,6 +130,7 @@ export async function listOrders(
       order.items.push({
         isbn: row.isbn,
         title: row.title,
+        coverImageUrl: row.cover_image_url ?? null,
         quantity: row.quantity,
         unitPrice: Number(row.unit_price),
         lineTotal: Number(row.line_total),
@@ -165,6 +171,7 @@ export async function getOrderById(
       `SELECT
          oi.isbn,
          b.title,
+         b.cover_image_url,
          oi.quantity,
          oi.unit_price,
          (oi.quantity * oi.unit_price)::NUMERIC(12, 2) AS line_total
@@ -183,6 +190,7 @@ export async function getOrderById(
       items: itemsRes.rows.map((row) => ({
         isbn: row.isbn,
         title: row.title,
+        coverImageUrl: row.cover_image_url ?? null,
         quantity: row.quantity,
         unitPrice: Number(row.unit_price),
         lineTotal: Number(row.line_total),

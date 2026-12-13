@@ -4,23 +4,16 @@ import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { getTextDir } from '../utils/bidi';
 import BookCover from '../components/BookCover';
+import BookShelfCarousel from '../components/BookShelfCarousel';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
 
-const CATEGORIES = [
+const CATEGORY_META = [
   { key: 'Art', labelEn: 'Art & Literature', labelAr: 'الأدب والفن' },
   { key: 'History', labelEn: 'History', labelAr: 'التاريخ' },
   { key: 'Science', labelEn: 'Science', labelAr: 'العلوم' },
   { key: 'Religion', labelEn: 'Religion & Thought', labelAr: 'الدين والفكر' },
   { key: 'Geography', labelEn: 'Geography & Travel', labelAr: 'الجغرافيا والرحلات' },
-];
-
-const FEATURED_AUTHORS = [
-  'نجيب محفوظ',
-  'Mary Beard',
-  'Ernst Gombrich',
-  'Thomas H. Cormen',
-  'Brian W. Kernighan',
 ];
 
 const PAGE_LIMIT = 8;
@@ -38,6 +31,7 @@ export default function BooksCatalogPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const catalogRef = useRef(null);
+  const offersRef = useRef(null);
 
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
@@ -48,32 +42,56 @@ export default function BooksCatalogPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [featuredMahfouz, setFeaturedMahfouz] = useState([]);
+  const [homepage, setHomepage] = useState({
+    bestSellers: [],
+    todaysDeals: [],
+    limitedTimeOffers: [],
+    newArrivals: [],
+    featuredBooks: [],
+    categories: [],
+  });
+  const [homepageLoading, setHomepageLoading] = useState(true);
+  const [homepageError, setHomepageError] = useState('');
+
   const [addingIsbn, setAddingIsbn] = useState('');
   const [cartNotice, setCartNotice] = useState('');
   const [cartError, setCartError] = useState('');
 
-  // Load featured Naguib Mahfouz Arabic editions (live from database)
+  // Load real PostgreSQL-backed homepage sections
   useEffect(() => {
     let cancelled = false;
+    setHomepageLoading(true);
+    setHomepageError('');
+
     api
-      .get(`/books?author=${encodeURIComponent('نجيب محفوظ')}&page=1&limit=12`)
+      .get('/homepage')
       .then((data) => {
         if (!cancelled) {
-          const all = data.books || [];
-          const withCovers = all.filter((b) => Boolean(b.coverImageUrl));
-          setFeaturedMahfouz((withCovers.length >= 4 ? withCovers : all).slice(0, 4));
+          setHomepage({
+            bestSellers: data.bestSellers || [],
+            todaysDeals: data.todaysDeals || [],
+            limitedTimeOffers: data.limitedTimeOffers || [],
+            newArrivals: data.newArrivals || [],
+            featuredBooks: data.featuredBooks || [],
+            categories: data.categories || [],
+          });
         }
       })
-      .catch(() => {
-        if (!cancelled) setFeaturedMahfouz([]);
+      .catch((err) => {
+        if (!cancelled) {
+          setHomepageError(err instanceof Error ? err.message : 'Failed to load storefront highlights.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setHomepageLoading(false);
       });
+
     return () => {
       cancelled = true;
     };
   }, []);
 
-  // Load paginated catalog books
+  // Load paginated full catalog
   useEffect(() => {
     let cancelled = false;
 
@@ -119,6 +137,14 @@ export default function BooksCatalogPage() {
     catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  function scrollToOffers() {
+    if (offersRef.current) {
+      offersRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      scrollToCatalog();
+    }
+  }
+
   function handleInputChange(event) {
     const { name, value } = event.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
@@ -128,6 +154,7 @@ export default function BooksCatalogPage() {
     event.preventDefault();
     setPage(1);
     setAppliedFilters({ ...filters });
+    scrollToCatalog();
   }
 
   function applyQuickFilter(partial) {
@@ -166,29 +193,32 @@ export default function BooksCatalogPage() {
   }
 
   const hasActiveFilter = Object.values(appliedFilters).some((v) => v.trim() !== '');
+  const categoryCountMap = new Map(
+    homepage.categories.map((c) => [c.category, c.bookCount])
+  );
+  const hasOffers = homepage.todaysDeals.length > 0 || homepage.limitedTimeOffers.length > 0;
 
   return (
     <div className="stack-lg">
-      {/* Editorial Bookstore Hero */}
+      {/* 1. Hero Section */}
       <section className="hero-banner">
         <div className="hero-content">
-          <span className="hero-kicker">Curated Arabic &amp; World Literature</span>
-          <h1 className="hero-title">
-            Discover Timeless Books &amp; the Arabic Works of{' '}
-            <span className="hero-accent" dir="rtl">
-              نجيب محفوظ
-            </span>
-          </h1>
-          <p className="hero-subtitle" dir="rtl">
-            تشكيلة مختارة من روايات أديب نوبل نجيب محفوظ بالطبعات العربية، إلى جانب كتب العلوم والفنون والتاريخ والجغرافيا.
+          <span className="hero-kicker">Online Bookstore &middot; مكتبة إلكترونية</span>
+          <h1 className="hero-title">Discover Your Next Favorite Book</h1>
+          <p className="hero-subtitle">
+            Explore a world of books, discover new authors, and find your next great read.
+          </p>
+          <p className="hero-subtitle hero-subtitle-ar" dir="rtl">
+            اكتشف كتابك القادم — استكشف عالمًا من الكتب، وتعرّف على مؤلفين جدد، واعثر على كتابك المفضل.
           </p>
 
           <form className="hero-search" onSubmit={handleSearchSubmit}>
             <input
               name="title"
               type="text"
+              dir="auto"
               aria-label="Search books by title"
-              placeholder="Search by book title (e.g. بين القصرين or Algorithms)..."
+              placeholder="Search by book title..."
               value={filters.title}
               onChange={handleInputChange}
             />
@@ -197,101 +227,157 @@ export default function BooksCatalogPage() {
             </button>
           </form>
 
-          <div className="hero-quick-links">
-            <button
-              type="button"
-              className="hero-pill"
-              onClick={() => applyQuickFilter({ author: 'نجيب محفوظ' })}
-            >
-              <span dir="rtl">مجموعة نجيب محفوظ</span>
+          <div className="hero-actions">
+            <button type="button" className="btn-gold" onClick={scrollToCatalog}>
+              Browse Books
             </button>
-            <button
-              type="button"
-              className="hero-pill"
-              onClick={() => applyQuickFilter({ category: 'History' })}
-            >
-              History
-            </button>
-            <button
-              type="button"
-              className="hero-pill"
-              onClick={() => applyQuickFilter({ category: 'Art' })}
-            >
-              Art &amp; Literature
-            </button>
-            <button
-              type="button"
-              className="hero-pill"
-              onClick={() => applyQuickFilter({ category: 'Science' })}
-            >
-              Science
-            </button>
+            {hasOffers && (
+              <button type="button" className="btn-hero-outline" onClick={scrollToOffers}>
+                Explore Offers
+              </button>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Featured Naguib Mahfouz Arabic Shelf */}
-      {featuredMahfouz.length > 0 && !hasActiveFilter && (
-        <section className="editorial-section">
-          <div className="section-header">
-            <div>
-              <span className="section-kicker">Featured Arabic Collection</span>
-              <h2 className="section-heading" dir="rtl">
-                أبرز روايات نجيب محفوظ
-              </h2>
-            </div>
-            <button
-              type="button"
-              className="btn-outline"
-              onClick={() => applyQuickFilter({ author: 'نجيب محفوظ' })}
-            >
-              Browse All Naguib Mahfouz &rarr;
-            </button>
-          </div>
+      {cartNotice && (
+        <div className="success-box" role="status">
+          {cartNotice} <Link to="/cart">View Cart</Link>
+        </div>
+      )}
+      <ErrorMessage message={cartError || homepageError} />
 
-          <div className="featured-grid">
-            {featuredMahfouz.map((book) => (
-              <article key={book.isbn} className="book-card featured-card">
-                <Link to={`/books/${book.isbn}`} className="book-cover-link">
-                  <BookCover
-                    src={book.coverImageUrl}
-                    title={book.title}
-                    author={book.authors.join(', ')}
-                    category={book.category}
-                  />
-                </Link>
-                <div className="book-card-body">
-                  <span className="badge">{book.category}</span>
-                  <h3 className="book-title" dir={getTextDir(book.title)}>
-                    <Link to={`/books/${book.isbn}`}>{book.title}</Link>
-                  </h3>
-                  <p className="book-author" dir={getTextDir(book.authors[0] || '')}>
-                    {book.authors.join(', ')}
-                  </p>
-                  <div className="book-card-footer">
-                    <span className="book-price ltr-value">${book.sellingPrice.toFixed(2)}</span>
-                    <Link to={`/books/${book.isbn}`} className="text-link">
-                      Details &rarr;
-                    </Link>
+      {/* Storefront Merchandising Sections (hidden when user actively filters catalog) */}
+      {!hasActiveFilter && (
+        <>
+          {homepageLoading ? (
+            <LoadingSpinner message="Loading bookstore highlights..." />
+          ) : (
+            <>
+              {/* 2. Best Sellers (real completed customer orders) */}
+              {homepage.bestSellers.length > 0 && (
+                <section className="editorial-section">
+                  <div className="section-header">
+                    <div>
+                      <span className="section-kicker">Ranked by Customer Orders</span>
+                      <h2 className="section-heading">Best Sellers</h2>
+                    </div>
+                    <button type="button" className="btn-outline" onClick={scrollToCatalog}>
+                      Explore All Books &rarr;
+                    </button>
                   </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
+                  <BookShelfCarousel
+                    books={homepage.bestSellers}
+                    showRank
+                    isAdmin={isAdmin}
+                    addingIsbn={addingIsbn}
+                    onQuickAdd={handleQuickAddToCart}
+                    variant="bestsellers"
+                  />
+                </section>
+              )}
+
+              {/* 3. Today's Deals (active discounts only) */}
+              {homepage.todaysDeals.length > 0 && (
+                <section ref={offersRef} id="offers" className="editorial-section">
+                  <div className="section-header">
+                    <div>
+                      <span className="section-kicker">Active Savings</span>
+                      <h2 className="section-heading">Today&apos;s Deals</h2>
+                    </div>
+                    <span className="muted">
+                      {homepage.todaysDeals.length}{' '}
+                      {homepage.todaysDeals.length === 1 ? 'active offer' : 'active offers'}
+                    </span>
+                  </div>
+                  <BookShelfCarousel
+                    books={homepage.todaysDeals}
+                    isAdmin={isAdmin}
+                    addingIsbn={addingIsbn}
+                    onQuickAdd={handleQuickAddToCart}
+                    variant="deals"
+                  />
+                </section>
+              )}
+
+              {/* 4. Limited-Time Offers (only when valid future expiration exists) */}
+              {homepage.limitedTimeOffers.length > 0 && (
+                <section className="editorial-section limited-offers-band">
+                  <div className="section-header">
+                    <div>
+                      <span className="section-kicker">Ending Soon</span>
+                      <h2 className="section-heading">Limited-Time Offers</h2>
+                    </div>
+                    <span className="muted">Live countdown to offer expiration</span>
+                  </div>
+                  <BookShelfCarousel
+                    books={homepage.limitedTimeOffers}
+                    showCountdown
+                    isAdmin={isAdmin}
+                    addingIsbn={addingIsbn}
+                    onQuickAdd={handleQuickAddToCart}
+                    variant="limited"
+                  />
+                </section>
+              )}
+
+              {/* 5. New Arrivals (by creation/addition date) */}
+              {homepage.newArrivals.length > 0 && (
+                <section className="editorial-section">
+                  <div className="section-header">
+                    <div>
+                      <span className="section-kicker">Recently Added</span>
+                      <h2 className="section-heading">New Arrivals</h2>
+                    </div>
+                    <button type="button" className="btn-outline" onClick={scrollToCatalog}>
+                      View Full Catalog &rarr;
+                    </button>
+                  </div>
+                  <BookShelfCarousel
+                    books={homepage.newArrivals}
+                    isAdmin={isAdmin}
+                    addingIsbn={addingIsbn}
+                    onQuickAdd={handleQuickAddToCart}
+                    variant="arrivals"
+                  />
+                </section>
+              )}
+
+              {/* 6. Featured Books (Admin-managed via database) */}
+              {homepage.featuredBooks.length > 0 && (
+                <section className="editorial-section">
+                  <div className="section-header">
+                    <div>
+                      <span className="section-kicker">Editor&apos;s Picks</span>
+                      <h2 className="section-heading">Featured Books</h2>
+                    </div>
+                  </div>
+                  <BookShelfCarousel
+                    books={homepage.featuredBooks}
+                    isAdmin={isAdmin}
+                    addingIsbn={addingIsbn}
+                    onQuickAdd={handleQuickAddToCart}
+                    variant="featured"
+                  />
+                </section>
+              )}
+            </>
+          )}
+        </>
       )}
 
-      {/* Categories Section */}
+      {/* 7. Browse Categories */}
       <section className="editorial-section">
         <div className="section-header">
           <div>
             <span className="section-kicker">Browse by Subject</span>
-            <h2 className="section-heading">Categories</h2>
+            <h2 className="section-heading">Browse Categories</h2>
           </div>
         </div>
         <div className="category-grid">
-          {CATEGORIES.map((cat) => {
+          {CATEGORY_META.map((cat) => {
             const active = appliedFilters.category === cat.key;
+            const count = categoryCountMap.get(cat.key);
             return (
               <button
                 key={cat.key}
@@ -303,40 +389,24 @@ export default function BooksCatalogPage() {
                 <span className="category-ar" dir="rtl">
                   {cat.labelAr}
                 </span>
+                {count !== undefined && (
+                  <span className="category-count">
+                    {count} {count === 1 ? 'title' : 'titles'}
+                  </span>
+                )}
               </button>
             );
           })}
         </div>
       </section>
 
-      {/* Featured Authors */}
-      <section className="authors-strip">
-        <span className="authors-strip-label">Featured Authors:</span>
-        <div className="authors-strip-list">
-          {FEATURED_AUTHORS.map((authorName) => {
-            const active = appliedFilters.author === authorName;
-            return (
-              <button
-                key={authorName}
-                type="button"
-                dir={getTextDir(authorName)}
-                className={`author-chip ${active ? 'author-chip-active' : ''}`}
-                onClick={() => applyQuickFilter({ author: active ? '' : authorName })}
-              >
-                {authorName}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Full Searchable Catalog */}
-      <section ref={catalogRef} className="stack">
+      {/* 8. Explore All Books (Full Searchable Catalog) */}
+      <section ref={catalogRef} id="catalog" className="stack">
         <div className="card filter-panel">
           <div className="section-header">
             <div>
               <span className="section-kicker">Full Collection</span>
-              <h2 className="section-heading">Books Catalog</h2>
+              <h2 className="section-heading">Explore All Books</h2>
             </div>
             {!loading && !error && (
               <span className="result-count">
@@ -381,7 +451,7 @@ export default function BooksCatalogPage() {
                 onChange={handleInputChange}
               >
                 <option value="">All Categories</option>
-                {CATEGORIES.map((cat) => (
+                {CATEGORY_META.map((cat) => (
                   <option key={cat.key} value={cat.key}>
                     {cat.key}
                   </option>
@@ -396,7 +466,7 @@ export default function BooksCatalogPage() {
                 name="author"
                 type="text"
                 dir="auto"
-                placeholder="e.g. نجيب محفوظ or Ritchie"
+                placeholder="Search by author name"
                 value={filters.author}
                 onChange={handleInputChange}
               />
@@ -409,7 +479,7 @@ export default function BooksCatalogPage() {
                 name="publisher"
                 type="text"
                 dir="auto"
-                placeholder="e.g. دار الشروق or MIT Press"
+                placeholder="Search by publisher name"
                 value={filters.publisher}
                 onChange={handleInputChange}
               />
@@ -426,12 +496,7 @@ export default function BooksCatalogPage() {
           </form>
         </div>
 
-        <ErrorMessage message={error || cartError} />
-        {cartNotice && (
-          <div className="success-box" role="status">
-            {cartNotice} <Link to="/cart">View Cart</Link>
-          </div>
-        )}
+        <ErrorMessage message={error} />
 
         {loading ? (
           <LoadingSpinner message="Loading books..." />

@@ -8,6 +8,7 @@ export default function AdminLayout() {
           Overview
         </NavLink>
         <NavLink to="/admin/books">Books</NavLink>
+        <NavLink to="/admin/offers">Offers &amp; Featured</NavLink>
         <NavLink to="/admin/authors">Authors</NavLink>
         <NavLink to="/admin/publishers">Publishers</NavLink>
         <NavLink to="/admin/publisher-orders">Publisher Orders</NavLink>

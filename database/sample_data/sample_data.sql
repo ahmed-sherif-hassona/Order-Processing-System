@@ -49,18 +49,18 @@ VALUES
     ('Tim Marshall');
 
 -- Books (10 books covering all 5 categories, ISBN-10 and ISBN-13)
-INSERT INTO books (isbn, title, publisher_id, publication_year, selling_price, category, stock_quantity, minimum_stock)
+INSERT INTO books (isbn, title, publisher_id, publication_year, selling_price, category, stock_quantity, minimum_stock, cover_image_url)
 VALUES
-    ('0131103628',    'The C Programming Language',            (SELECT publisher_id FROM publishers WHERE name = 'O''Reilly Media'),         1988, 40.00, 'Science',   20,  5),
-    ('9780262033848', 'Introduction to Algorithms',            (SELECT publisher_id FROM publishers WHERE name = 'MIT Press'),               2009, 80.00, 'Science',   15,  5),
-    ('9780596517748', 'JavaScript: The Good Parts',            (SELECT publisher_id FROM publishers WHERE name = 'O''Reilly Media'),         2008, 30.00, 'Science',   12, 10),
-    ('9780134685991', 'Effective Java',                        (SELECT publisher_id FROM publishers WHERE name = 'O''Reilly Media'),         2018, 50.00, 'Science',   18,  5),
-    ('9780714832470', 'The Story of Art',                      (SELECT publisher_id FROM publishers WHERE name = 'Penguin Classics'),        1995, 45.00, 'Art',       14,  5),
-    ('9780140449334', 'Ways of Seeing',                        (SELECT publisher_id FROM publishers WHERE name = 'Penguin Classics'),        1972, 20.00, 'Art',       10,  4),
-    ('9780345384560', 'A History of God',                      (SELECT publisher_id FROM publishers WHERE name = 'Oxford University Press'), 1993, 25.00, 'Religion',  11,  5),
-    ('9781631492228', 'SPQR: A History of Ancient Rome',       (SELECT publisher_id FROM publishers WHERE name = 'Penguin Classics'),        2015, 35.00, 'History',   16,  5),
-    ('9780198806998', 'The Rise and Fall of Classical Greece', (SELECT publisher_id FROM publishers WHERE name = 'Oxford University Press'), 2015, 30.00, 'History',    9,  5),
-    ('9781501121470', 'Prisoners of Geography',                (SELECT publisher_id FROM publishers WHERE name = 'Oxford University Press'), 2015, 28.00, 'Geography', 13,  5);
+    ('0131103628',    'The C Programming Language',            (SELECT publisher_id FROM publishers WHERE name = 'O''Reilly Media'),         1988, 40.00, 'Science',   20,  5, '/images/books/other-authors/0131103628.jpg'),
+    ('9780262033848', 'Introduction to Algorithms',            (SELECT publisher_id FROM publishers WHERE name = 'MIT Press'),               2009, 80.00, 'Science',   15,  5, '/images/books/other-authors/9780262033848.jpg'),
+    ('9780596517748', 'JavaScript: The Good Parts',            (SELECT publisher_id FROM publishers WHERE name = 'O''Reilly Media'),         2008, 30.00, 'Science',   12, 10, '/images/books/other-authors/9780596517748.jpg'),
+    ('9780134685991', 'Effective Java',                        (SELECT publisher_id FROM publishers WHERE name = 'O''Reilly Media'),         2018, 50.00, 'Science',   18,  5, '/images/books/other-authors/9780134685991.jpg'),
+    ('9780714832470', 'The Story of Art',                      (SELECT publisher_id FROM publishers WHERE name = 'Penguin Classics'),        1995, 45.00, 'Art',       14,  5, '/images/books/other-authors/9780714832470.jpg'),
+    ('9780140449334', 'Ways of Seeing',                        (SELECT publisher_id FROM publishers WHERE name = 'Penguin Classics'),        1972, 20.00, 'Art',       10,  4, '/images/books/other-authors/9780140449334.jpg'),
+    ('9780345384560', 'A History of God',                      (SELECT publisher_id FROM publishers WHERE name = 'Oxford University Press'), 1993, 25.00, 'Religion',  11,  5, '/images/books/other-authors/9780345384560.jpg'),
+    ('9781631492228', 'SPQR: A History of Ancient Rome',       (SELECT publisher_id FROM publishers WHERE name = 'Penguin Classics'),        2015, 35.00, 'History',   16,  5, '/images/books/other-authors/9781631492228.jpg'),
+    ('9780198806998', 'The Rise and Fall of Classical Greece', (SELECT publisher_id FROM publishers WHERE name = 'Oxford University Press'), 2015, 30.00, 'History',    9,  5, '/images/books/other-authors/9780198806998.jpg'),
+    ('9781501121470', 'Prisoners of Geography',                (SELECT publisher_id FROM publishers WHERE name = 'Oxford University Press'), 2015, 28.00, 'Geography', 13,  5, '/images/books/other-authors/9781501121470.jpg');
 
 -- Book-Author mappings (including multi-author books)
 INSERT INTO book_authors (isbn, author_id)
@@ -154,27 +154,27 @@ WHERE NOT EXISTS (SELECT 1 FROM authors WHERE name = 'نجيب محفوظ');
 
 INSERT INTO books (isbn, title, publisher_id, publication_year, selling_price, category, stock_quantity, minimum_stock, cover_image_url)
 VALUES
-    ('9789770915127', 'رادوبيس',              (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1943, 14.00, 'History',   18, 5, 'https://covers.openlibrary.org/b/id/10866259-L.jpg'),
+    ('9789770915127', 'رادوبيس',              (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1943, 14.00, 'History',   18, 5, '/images/books/naguib-mahfouz/9789770915127.jpg'),
     ('9773160524',    'كفاح طيبة',            (SELECT publisher_id FROM publishers WHERE name = 'مكتبة مصر'),  1944, 15.00, 'History',   16, 5, '/images/books/naguib-mahfouz/9773160524.jpg'),
-    ('9789770914922', 'خان الخليلي',          (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1945, 16.00, 'Art',       20, 5, 'https://covers.openlibrary.org/b/id/10866255-L.jpg'),
+    ('9789770914922', 'خان الخليلي',          (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1945, 16.00, 'Art',       20, 5, '/images/books/naguib-mahfouz/9789770914922.jpg'),
     ('9789770915165', 'زقاق المدق',           (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1947, 17.00, 'Art',       22, 5, '/images/books/naguib-mahfouz/9789770915165.png'),
-    ('9789770916094', 'السراب',               (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1948, 18.00, 'Art',       15, 5, 'https://covers.openlibrary.org/b/id/10837620-L.jpg'),
-    ('9789770915875', 'بداية ونهاية',         (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1949, 18.00, 'Art',       19, 5, 'https://covers.openlibrary.org/b/id/13211794-L.jpg'),
-    ('9789770930816', 'بين القصرين',          (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1956, 22.00, 'History',   25, 5, 'https://covers.openlibrary.org/b/id/14816592-L.jpg'),
-    ('9789770930762', 'قصر الشوق',            (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1957, 22.00, 'History',   24, 5, 'https://covers.openlibrary.org/b/id/14814083-L.jpg'),
+    ('9789770916094', 'السراب',               (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1948, 18.00, 'Art',       15, 5, '/images/books/naguib-mahfouz/9789770916094.jpg'),
+    ('9789770915875', 'بداية ونهاية',         (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1949, 18.00, 'Art',       19, 5, '/images/books/naguib-mahfouz/9789770915875.jpg'),
+    ('9789770930816', 'بين القصرين',          (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1956, 22.00, 'History',   25, 5, '/images/books/naguib-mahfouz/9789770930816.jpg'),
+    ('9789770930762', 'قصر الشوق',            (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1957, 22.00, 'History',   24, 5, '/images/books/naguib-mahfouz/9789770930762.jpg'),
     ('9789770930847', 'السكرية',              (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1957, 20.00, 'History',   21, 5, '/images/books/naguib-mahfouz/9789770930847.png'),
-    ('9789770915349', 'أولاد حارتنا',         (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1959, 24.00, 'Religion',  20, 5, 'https://covers.openlibrary.org/b/id/14814096-L.jpg'),
+    ('9789770915349', 'أولاد حارتنا',         (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1959, 24.00, 'Religion',  20, 5, '/images/books/naguib-mahfouz/9789770915349.jpg'),
     ('9773161641',    'اللص والكلاب',         (SELECT publisher_id FROM publishers WHERE name = 'مكتبة مصر'),  1961, 15.00, 'Art',       18, 5, '/images/books/naguib-mahfouz/9773161641.jpg'),
     ('9789770930854', 'السمان والخريف',       (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1962, 15.00, 'Art',       14, 5, '/images/books/naguib-mahfouz/9789770930854.jpg'),
-    ('9789770914991', 'الطريق',               (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1964, 15.00, 'Art',       16, 5, 'https://covers.openlibrary.org/b/id/10953006-L.jpg'),
+    ('9789770914991', 'الطريق',               (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1964, 15.00, 'Art',       16, 5, '/images/books/naguib-mahfouz/9789770914991.jpg'),
     ('9773160106',    'الشحاذ',               (SELECT publisher_id FROM publishers WHERE name = 'مكتبة مصر'),  1965, 15.00, 'Art',       13, 5, '/images/books/naguib-mahfouz/9773160106.jpg'),
     ('9789770915899', 'ثرثرة فوق النيل',      (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1966, 15.00, 'Art',       17, 5, '/images/books/naguib-mahfouz/9789770915899.jpg'),
-    ('9789770915172', 'ميرامار',              (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1967, 15.00, 'Art',       19, 5, 'https://covers.openlibrary.org/b/id/13769883-L.jpg'),
+    ('9789770915172', 'ميرامار',              (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1967, 15.00, 'Art',       19, 5, '/images/books/naguib-mahfouz/9789770915172.jpg'),
     ('9789770915134', 'الكرنك',               (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1974, 14.00, 'History',   15, 5, '/images/books/naguib-mahfouz/9789770915134.jpg'),
     ('9789770915110', 'حضرة المحترم',         (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1975, 15.00, 'Art',       16, 5, '/images/books/naguib-mahfouz/9789770915110.jpg'),
     ('9789770915226', 'ملحمة الحرافيش',       (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1977, 24.00, 'Art',       22, 5, '/images/books/naguib-mahfouz/9789770915226.jpg'),
-    ('9789773164690', 'أفراح القبة',          (SELECT publisher_id FROM publishers WHERE name = 'مكتبة مصر'),  1981, 15.00, 'Art',       18, 5, 'https://covers.openlibrary.org/b/id/10843968-L.jpg'),
-    ('9789770930779', 'ليالي ألف ليلة',       (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1982, 17.00, 'Art',       19, 5, 'https://covers.openlibrary.org/b/id/13158539-L.jpg'),
+    ('9789773164690', 'أفراح القبة',          (SELECT publisher_id FROM publishers WHERE name = 'مكتبة مصر'),  1981, 15.00, 'Art',       18, 5, '/images/books/naguib-mahfouz/9789773164690.jpg'),
+    ('9789770930779', 'ليالي ألف ليلة',       (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1982, 17.00, 'Art',       19, 5, '/images/books/naguib-mahfouz/9789770930779.jpg'),
     ('9789770914908', 'رحلة ابن فطومة',       (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1983, 15.00, 'Geography', 16, 5, '/images/books/naguib-mahfouz/9789770914908.jpg'),
     ('9771101366',    'العائش في الحقيقة',    (SELECT publisher_id FROM publishers WHERE name = 'مكتبة مصر'),  1985, 15.00, 'History',   14, 5, '/images/books/naguib-mahfouz/9771101366.jpg'),
     ('9789770914953', 'يوم قتل الزعيم',       (SELECT publisher_id FROM publishers WHERE name = 'دار الشروق'), 1985, 14.00, 'History',   15, 5, '/images/books/naguib-mahfouz/9789770914953.jpg'),

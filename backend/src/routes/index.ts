@@ -7,6 +7,7 @@ import publisherRoutes from './publisherRoutes';
 import cartRoutes from './cartRoutes';
 import orderRoutes from './orderRoutes';
 import adminRoutes from './adminRoutes';
+import homepageRoutes from './homepageRoutes';
 
 const router = Router();
 
@@ -18,5 +19,6 @@ router.use('/publishers', publisherRoutes);
 router.use('/cart', cartRoutes);
 router.use('/orders', orderRoutes);
 router.use('/admin', adminRoutes);
+router.use('/homepage', homepageRoutes);
 
 export default router;

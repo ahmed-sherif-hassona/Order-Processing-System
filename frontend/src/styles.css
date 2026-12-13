@@ -241,9 +241,15 @@ a:hover {
 }
 
 .hero-subtitle {
-  margin: 0 0 1.5rem;
+  margin: 0 0 0.6rem;
   font-size: 1.02rem;
   color: #DDD6C8;
+}
+
+.hero-subtitle-ar {
+  margin: 0 0 1.5rem;
+  font-size: 0.96rem;
+  color: #C8BFA9;
 }
 
 .hero-search {
@@ -1285,5 +1291,243 @@ a:hover {
   .details-list,
   .stats-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Homepage Merchandising: Hero Actions, Carousels, Offers & Rank Badges */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.1rem;
+}
+
+.btn-hero-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-hero-outline:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--gold);
+}
+
+.carousel-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.carousel-track {
+  display: flex;
+  gap: 1.15rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 0.25rem 0.1rem 0.75rem;
+  width: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.carousel-card {
+  flex: 0 0 225px;
+  scroll-snap-align: start;
+}
+
+.carousel-btn {
+  position: absolute;
+  top: 40%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--navy);
+  font-size: 1.4rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(23, 36, 58, 0.12);
+}
+
+.carousel-btn:hover {
+  background: var(--navy);
+  color: #FFFFFF;
+  border-color: var(--navy);
+}
+
+.carousel-btn-prev {
+  left: -14px;
+}
+
+.carousel-btn-next {
+  right: -14px;
+}
+
+.cover-badge-wrap {
+  position: relative;
+  display: block;
+}
+
+.rank-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: var(--navy);
+  color: var(--gold);
+  border: 1px solid rgba(198, 155, 85, 0.55);
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  letter-spacing: 0.03em;
+}
+
+.discount-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #9B2C2C;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+}
+
+.sold-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--navy);
+  background: var(--cream);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+.offer-label-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #8A5A12;
+  background: #FAF0DC;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  max-width: 135px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.price-stack {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.book-price-sale {
+  color: #9B2C2C;
+}
+
+.book-price-original {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.offer-expiry {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.limited-offers-band {
+  background: #FFFFFF;
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.countdown-bar {
+  font-size: 0.78rem;
+  color: var(--navy);
+  background: #FAF3E3;
+  border: 1px solid rgba(198, 155, 85, 0.45);
+  border-radius: 4px;
+  padding: 0.3rem 0.55rem;
+  text-align: center;
+}
+
+.category-count {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.checkbox-group {
+  justify-content: flex-end;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.checkbox-label input[type='checkbox'] {
+  width: auto;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.status-active {
+  background: #E6F4EA;
+  color: #1E6B3B;
+}
+
+.status-upcoming {
+  background: #EBF2FA;
+  color: #1D4E89;
+}
+
+.status-expired {
+  background: #F4F2EE;
+  color: #6B6B6B;
+}
+
+@media (max-width: 768px) {
+  .carousel-btn {
+    display: none;
+  }
+
+  .carousel-card {
+    flex: 0 0 195px;
+  }
+
+  .limited-offers-band {
+    padding: 1rem;
   }
 }

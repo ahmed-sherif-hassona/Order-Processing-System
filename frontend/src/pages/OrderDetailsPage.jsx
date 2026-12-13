@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
+import BookCover from '../components/BookCover';
+import { getTextDir } from '../utils/bidi';
 
 export default function OrderDetailsPage() {
   const { orderId } = useParams();
@@ -87,7 +89,12 @@ export default function OrderDetailsPage() {
               {order.items.map((item) => (
                 <tr key={item.isbn}>
                   <td>
-                    <Link to={`/books/${item.isbn}`}>{item.title}</Link>
+                    <div className="admin-book-cell">
+                      <BookCover src={item.coverImageUrl} title={item.title} size="thumb" />
+                      <Link to={`/books/${item.isbn}`} dir={getTextDir(item.title)}>
+                        {item.title}
+                      </Link>
+                    </div>
                   </td>
                   <td>
                     <code>{item.isbn}</code>

@@ -14,6 +14,7 @@ import ProfilePage from './pages/ProfilePage';
 import AdminLayout from './components/AdminLayout';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminBooksPage from './pages/AdminBooksPage';
+import AdminOffersPage from './pages/AdminOffersPage';
 import AdminAuthorsPage from './pages/AdminAuthorsPage';
 import AdminPublishersPage from './pages/AdminPublishersPage';
 import AdminPublisherOrdersPage from './pages/AdminPublisherOrdersPage';
@@ -45,6 +46,7 @@ export default function App() {
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<AdminDashboardPage />} />
                 <Route path="books" element={<AdminBooksPage />} />
+                <Route path="offers" element={<AdminOffersPage />} />
                 <Route path="authors" element={<AdminAuthorsPage />} />
                 <Route path="publishers" element={<AdminPublishersPage />} />
                 <Route path="publisher-orders" element={<AdminPublisherOrdersPage />} />

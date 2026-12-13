@@ -92,6 +92,8 @@ CREATE TABLE books (
     stock_quantity   INTEGER        NOT NULL DEFAULT 0,
     minimum_stock    INTEGER        NOT NULL DEFAULT 0,
     cover_image_url  TEXT,
+    is_featured      BOOLEAN        NOT NULL DEFAULT FALSE,
+    created_at       TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT pk_books PRIMARY KEY (isbn),
     CONSTRAINT fk_books_publisher
@@ -249,10 +251,39 @@ CREATE TABLE publisher_orders (
         )
 );
 
+CREATE TABLE book_offers (
+    offer_id         INTEGER GENERATED ALWAYS AS IDENTITY,
+    isbn             VARCHAR(13)   NOT NULL,
+    discount_percent NUMERIC(5, 2) NOT NULL,
+    starts_at        TIMESTAMPTZ   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    ends_at          TIMESTAMPTZ,
+    is_limited_time  BOOLEAN       NOT NULL DEFAULT FALSE,
+    label            VARCHAR(100),
+    created_at       TIMESTAMPTZ   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT pk_book_offers PRIMARY KEY (offer_id),
+    CONSTRAINT fk_book_offers_book
+        FOREIGN KEY (isbn)
+        REFERENCES books (isbn)
+        ON DELETE CASCADE
+        ON UPDATE RESTRICT,
+    CONSTRAINT chk_book_offers_discount_range
+        CHECK (discount_percent > 0 AND discount_percent < 100),
+    CONSTRAINT chk_book_offers_valid_window
+        CHECK (ends_at IS NULL OR ends_at > starts_at),
+    CONSTRAINT chk_book_offers_limited_requires_end
+        CHECK (NOT is_limited_time OR ends_at IS NOT NULL),
+    CONSTRAINT chk_book_offers_label_not_blank
+        CHECK (label IS NULL OR length(btrim(label)) > 0)
+);
+
 -- Indexes
 CREATE INDEX idx_books_title ON books (title);
 CREATE INDEX idx_books_category ON books (category);
 CREATE INDEX idx_books_publisher_id ON books (publisher_id);
+CREATE INDEX idx_books_featured ON books (is_featured) WHERE is_featured = TRUE;
+CREATE INDEX idx_books_created_at ON books (created_at DESC);
+CREATE INDEX idx_book_offers_isbn_dates ON book_offers (isbn, starts_at, ends_at);
 
 CREATE INDEX idx_authors_name ON authors (name);
 CREATE INDEX idx_book_authors_author_id ON book_authors (author_id);
