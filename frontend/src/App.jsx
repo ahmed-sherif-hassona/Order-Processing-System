@@ -1,6 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Layout from './components/Layout';
+import { RequireGuest, RequireRole } from './components/RouteGuards';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 
 export default function App() {
@@ -19,24 +22,6 @@ export default function App() {
               }
             />
             <Route
-              path="/login"
-              element={
-                <PlaceholderPage
-                  title="Login"
-                  description="Sign in to your Customer or Admin account."
-                />
-              }
-            />
-            <Route
-              path="/register"
-              element={
-                <PlaceholderPage
-                  title="Register"
-                  description="Create a new Customer account."
-                />
-              }
-            />
-            <Route
               path="/books/:isbn"
               element={
                 <PlaceholderPage
@@ -45,42 +30,54 @@ export default function App() {
                 />
               }
             />
-            <Route
-              path="/cart"
-              element={
-                <PlaceholderPage
-                  title="Shopping Cart"
-                  description="Review cart items and proceed to checkout."
-                />
-              }
-            />
-            <Route
-              path="/orders"
-              element={
-                <PlaceholderPage
-                  title="Order History"
-                  description="View your completed orders and historical item prices."
-                />
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <PlaceholderPage
-                  title="Customer Profile"
-                  description="Update your personal details and password."
-                />
-              }
-            />
-            <Route
-              path="/admin"
-              element={
-                <PlaceholderPage
-                  title="Admin Dashboard"
-                  description="Manage books, authors, publishers, replenishment orders, and reports."
-                />
-              }
-            />
+
+            <Route element={<RequireGuest />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+            </Route>
+
+            <Route element={<RequireRole allowedRoles={['Customer']} />}>
+              <Route
+                path="/cart"
+                element={
+                  <PlaceholderPage
+                    title="Shopping Cart"
+                    description="Review cart items and proceed to checkout."
+                  />
+                }
+              />
+              <Route
+                path="/orders"
+                element={
+                  <PlaceholderPage
+                    title="Order History"
+                    description="View your completed orders and historical item prices."
+                  />
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <PlaceholderPage
+                    title="Customer Profile"
+                    description="Update your personal details and password."
+                  />
+                }
+              />
+            </Route>
+
+            <Route element={<RequireRole allowedRoles={['Admin']} />}>
+              <Route
+                path="/admin"
+                element={
+                  <PlaceholderPage
+                    title="Admin Dashboard"
+                    description="Manage books, authors, publishers, replenishment orders, and reports."
+                  />
+                }
+              />
+            </Route>
+
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
