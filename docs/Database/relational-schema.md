@@ -239,7 +239,7 @@ Stores single-book replenishment orders sent to publishers, snapshotting `publis
   - **Confirmation state consistency:**
     - If `status = 'Pending'`, then `confirmed_at IS NULL`.
     - If `status = 'Confirmed'`, then `confirmed_at IS NOT NULL` AND `confirmed_at >= order_date`.
-- **Omitted Proposed Enhancement (`DEC-12`):** `confirmed_by` (optional Admin user reference) was evaluated as a proposed enhancement in Phase 2 and is **not implemented** in the final `database/schema.sql` DDL.
+- **Omitted Proposed Enhancement (`DEC-12`):** `confirmed_by` (optional Admin user reference) was evaluated as a proposed enhancement in Phase 2 and is **not implemented** in the final `database/schema/schema.sql` DDL.
 
 ---
 
@@ -312,7 +312,7 @@ To support multi-criteria search (`FR-SRCH-01`) and all five administrative repo
 ## 7. Contradictions and Unresolved Design Issues
 
 - **Contradictions Found Across Phase 1 & Phase 2 Documents:** **None.** All requirements, agreed decisions (`DEC-01`–`DEC-11`), entities, and relationships are consistent across `docs/requirements.md`, `docs/ERD/erd.md`, and `docs/ERD/design-decisions.md`.
-- **Phase 4 Physical Implementation Decisions (Finalized in `database/schema.sql`):**
+- **Phase 4 Physical Implementation Decisions (Finalized in `database/schema/schema.sql`):**
   1. **Domain implementation style:** Implemented using `VARCHAR` + `CHECK` constraints rather than native PostgreSQL `ENUM` types.
   2. **ISBN format validation:** Normalized `VARCHAR(13)` enforcing ISBN-10 or ISBN-13 regex (`^([0-9]{9}[0-9X]|(978|979)[0-9]{10})$`).
-  3. **Optional `publisher_orders.confirmed_by` (`DEC-12`):** Proposed enhancement only; **not implemented** in `database/schema.sql`.
+  3. **Optional `publisher_orders.confirmed_by` (`DEC-12`):** Proposed enhancement only; **not implemented** in `database/schema/schema.sql`.

@@ -195,4 +195,4 @@ The following rules are structurally supported by the ER model but **cannot be g
 All Phase 1 and Phase 2 conceptual design decisions (`DEC-01` through `DEC-11`) have been finalized and synchronized across [docs/requirements.md](../requirements.md), [docs/ERD/erd.md](erd.md), and this document.
 
 - **Blocking Unresolved Decisions:** **None.** The conceptual model is complete and ready for Phase 3 physical schema design.
-- **Optional Proposed Enhancement (`DEC-12`):** `PUBLISHER_ORDER.confirmed_by` (nullable FK → Admin `USER`) was evaluated as an optional **proposed enhancement** (not an official assignment requirement) and was intentionally **omitted** from the final Phase 4 PostgreSQL schema (`database/schema.sql`).
+- **Optional Proposed Enhancement (`DEC-12`):** `PUBLISHER_ORDER.confirmed_by` (nullable FK → Admin `USER`) was evaluated as an optional **proposed enhancement** (not an official assignment requirement) and was intentionally **omitted** from the final Phase 4 PostgreSQL schema (`database/schema/schema.sql`).

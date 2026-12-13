@@ -65,12 +65,12 @@ docker exec bookstore-pg pg_isready -U postgres -d order_processing_system
 Execute the SQL scripts in **this exact order** on a fresh database:
 
 ```powershell
-Get-Content database\schema.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
-Get-Content database\triggers.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
-Get-Content database\publisher_order_confirmation.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
-Get-Content database\procedures.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
-Get-Content database\queries.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
-Get-Content database\sample_data.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
+Get-Content database\schema\schema.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
+Get-Content database\triggers\triggers.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
+Get-Content database\triggers\publisher_order_confirmation.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
+Get-Content database\procedures\procedures.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
+Get-Content database\queries\queries.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
+Get-Content database\sample_data\sample_data.sql -Raw | docker exec -i bookstore-pg psql -U postgres -d order_processing_system -v ON_ERROR_STOP=1
 ```
 
 *(Optional)* Run the automated PostgreSQL verification suite (executes inside a transaction and rolls back temporary mutations so seed data stays intact):
@@ -134,7 +134,7 @@ npm --prefix frontend run build
 
 ## 4. Demo Accounts (Local Academic Evaluation Only)
 
-> **Notice:** These credentials are seeded in `database/sample_data.sql` (stored strictly as bcrypt hashes) for **local academic evaluation only**. Do not use them in production.
+> **Notice:** These credentials are seeded in `database/sample_data/sample_data.sql` (stored strictly as bcrypt hashes) for **local academic evaluation only**. Do not use them in production.
 
 | Role | Username | Password |
 | :--- | :--- | :--- |
