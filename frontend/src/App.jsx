@@ -6,6 +6,11 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import BooksCatalogPage from './pages/BooksCatalogPage';
 import BookDetailsPage from './pages/BookDetailsPage';
+import CartPage from './pages/CartPage';
+import CheckoutPage from './pages/CheckoutPage';
+import OrdersPage from './pages/OrdersPage';
+import OrderDetailsPage from './pages/OrderDetailsPage';
+import ProfilePage from './pages/ProfilePage';
 import PlaceholderPage from './pages/PlaceholderPage';
 
 export default function App() {
@@ -23,33 +28,11 @@ export default function App() {
             </Route>
 
             <Route element={<RequireRole allowedRoles={['Customer']} />}>
-              <Route
-                path="/cart"
-                element={
-                  <PlaceholderPage
-                    title="Shopping Cart"
-                    description="Review cart items and proceed to checkout."
-                  />
-                }
-              />
-              <Route
-                path="/orders"
-                element={
-                  <PlaceholderPage
-                    title="Order History"
-                    description="View your completed orders and historical item prices."
-                  />
-                }
-              />
-              <Route
-                path="/profile"
-                element={
-                  <PlaceholderPage
-                    title="Customer Profile"
-                    description="Update your personal details and password."
-                  />
-                }
-              />
+              <Route path="/cart" element={<CartPage />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/orders" element={<OrdersPage />} />
+              <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
             </Route>
 
             <Route element={<RequireRole allowedRoles={['Admin']} />}>
