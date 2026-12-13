@@ -4,6 +4,8 @@ import Layout from './components/Layout';
 import { RequireGuest, RequireRole } from './components/RouteGuards';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import BooksCatalogPage from './pages/BooksCatalogPage';
+import BookDetailsPage from './pages/BookDetailsPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 
 export default function App() {
@@ -12,24 +14,8 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
-            <Route
-              path="/"
-              element={
-                <PlaceholderPage
-                  title="Books Catalog"
-                  description="Browse and search books by ISBN, title, category, author, or publisher."
-                />
-              }
-            />
-            <Route
-              path="/books/:isbn"
-              element={
-                <PlaceholderPage
-                  title="Book Details"
-                  description="Book details, authors, publisher, price, and availability."
-                />
-              }
-            />
+            <Route path="/" element={<BooksCatalogPage />} />
+            <Route path="/books/:isbn" element={<BookDetailsPage />} />
 
             <Route element={<RequireGuest />}>
               <Route path="/login" element={<LoginPage />} />
